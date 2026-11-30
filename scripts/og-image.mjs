@@ -133,7 +133,7 @@ const CATEGORY_ACCENTS = {
   encoding: [129, 140, 248], crypto: [244, 114, 182], text: [52, 211, 153],
   generator: [251, 191, 36], converter: [96, 165, 250], formatter: [167, 139, 250],
   devtool: [34, 211, 238], image: [251, 146, 60], network: [45, 212, 191],
-  math: [248, 113, 113], ai: [192, 132, 252]
+  math: [248, 113, 113], ai: [192, 132, 252], media: [125, 211, 252]
 }
 
 const BACKGROUND_TOP = [0x17, 0x18, 0x22]

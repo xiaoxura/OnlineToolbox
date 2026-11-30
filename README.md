@@ -77,6 +77,9 @@ Cron 表达式解析 · HTTP 状态码查询 · User-Agent 解析 · 正则表�
 ### 图片工具（9 个）
 图片压缩与格式转换 · 图片转 Base64 · SVG 压缩 · Favicon 生成 · 图片 EXIF · 二维码识别 · 图片裁剪、旋转与水印 · 图片取色与主色调 · SVG 转 PNG / JSX / Data URI
 
+### 音视频（3 个）
+音频播放器 · 视频播放器 · 音频信息识别
+
 ### 网络工具（12 个）
 IP 地址信息 · 端口说明查询 · URL 解析器 · HTTP Headers 解析 · IPv4/CIDR 计算器 · IPv6 地址解析 · CURL 命令生成器 · URL 参数编辑器 · Cookie / Set-Cookie 解析 · Query String 转换 · URL 去毒化 · UTM 链接构建器
 

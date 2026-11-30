@@ -719,37 +719,53 @@
     "hash": "28ca4074bb81768e",
     "lastmod": "2026-10-30"
   },
+  "audio-player": {
+    "hash": "b6faddfd7942e4b6",
+    "lastmod": "2026-11-30"
+  },
+  "video-player": {
+    "hash": "aa16834a5a890ffe",
+    "lastmod": "2026-11-30"
+  },
+  "audio-info": {
+    "hash": "7a710c9554ab8ab2",
+    "lastmod": "2026-11-30"
+  },
   "category:encoding": {
-    "hash": "21a235f71bc1c863",
-    "lastmod": "2026-10-30"
+    "hash": "074efa6c64457862",
+    "lastmod": "2026-11-30"
   },
   "category:crypto": {
-    "hash": "4697e0fcaa46c5d2",
-    "lastmod": "2026-10-30"
+    "hash": "4be61c352239586e",
+    "lastmod": "2026-11-30"
   },
   "category:text": {
-    "hash": "3f547c7f2388d698",
-    "lastmod": "2026-10-30"
+    "hash": "3637c48a7ebea6d6",
+    "lastmod": "2026-11-30"
   },
   "category:generator": {
-    "hash": "8c1d0d8142cd9088",
-    "lastmod": "2026-10-30"
+    "hash": "475dc6f87e1b1f7a",
+    "lastmod": "2026-11-30"
   },
   "category:converter": {
-    "hash": "632bc42ce6802c85",
-    "lastmod": "2026-10-30"
+    "hash": "fbf574aaba32f078",
+    "lastmod": "2026-11-30"
   },
   "category:formatter": {
-    "hash": "2da18e124af6b843",
-    "lastmod": "2026-10-30"
+    "hash": "2449f984992467fa",
+    "lastmod": "2026-11-30"
   },
   "category:devtool": {
-    "hash": "2774ff51d76d415b",
-    "lastmod": "2026-10-30"
+    "hash": "e9c4a6a6dd95e3d5",
+    "lastmod": "2026-11-30"
   },
   "category:image": {
-    "hash": "3fda7022d2be4b77",
-    "lastmod": "2026-10-30"
+    "hash": "6aeefff0eba700f0",
+    "lastmod": "2026-11-30"
+  },
+  "category:media": {
+    "hash": "5749203c708bcff8",
+    "lastmod": "2026-11-30"
   },
   "category:network": {
     "hash": "c003eeb60b847283",

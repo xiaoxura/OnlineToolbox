@@ -12,6 +12,7 @@ export const categories = [
   { id: 'formatter', name: '格式化', description: '让代码更易读' },
   { id: 'devtool', name: '开发者', description: '规范、参考与校验' },
   { id: 'image', name: '图片工具', description: '压缩、编码与 SVG' },
+  { id: 'media', name: '音视频', description: '本地播放与格式识别' },
   { id: 'network', name: '网络工具', description: 'URL、请求与网段' },
   { id: 'math', name: '数学计算', description: '表达式与高精度数字' },
   { id: 'ai', name: 'AI 工具', description: '分词、提示词与向量' },
@@ -200,6 +201,9 @@ export const tools = [
   { id: "context-window", name: "上下文窗口可视化", description: "统计 prompt 占用的 token，并用进度条展示上下文余量", category: "ai", icon: "context", keywords: ["上下文窗口", "context window", "token 占用"], load: () => import("./ai/context-window.js") },
   { id: "sse-parser", name: "SSE 流式响应解析", description: "解析 SSE 数据流并拼回 OpenAI、Anthropic 或 Gemini 的完整消息", category: "ai", icon: "sse", keywords: ["sse", "stream", "流式", "data:", "chatgpt 流"], load: () => import("./ai/sse-parser.js") },
   { id: "prompt-security", name: "System Prompt 安全检查", description: "检测提示词注入特征、隐藏字符与可疑指令并给出清洗结果", category: "ai", icon: "shield-link", keywords: ["提示词注入", "prompt injection", "越狱", "jailbreak", "隐藏字符"], load: () => import("./ai/prompt-security.js") },
+  { id: "audio-player", name: "音频播放器", description: "本地播放音频文件，支持播放列表与频谱可视化，不上传服务器", category: "media", icon: "audio", keywords: ["audio", "player", "音乐", "播放", "本地播放", "flac", "mp3", "ape", "无损", "频谱"], load: () => import("./media/audio-player.js") },
+  { id: "video-player", name: "视频播放器", description: "本地播放视频文件，支持播放列表与倍速，不上传服务器", category: "media", icon: "video", keywords: ["video", "player", "视频", "播放", "本地播放", "mp4", "mkv", "webm", "倍速"], load: () => import("./media/video-player.js") },
+  { id: "audio-info", name: "音频信息识别", description: "识别音频容器与编码，显示采样率、声道、位深与时长", category: "media", icon: "audio-info", keywords: ["音频信息", "编码识别", "采样率", "位深", "格式", "metadata", "id3", "flac", "标签"], load: () => import("./media/audio-info.js") },
 ]
 
 const searchAliases = {

@@ -180,5 +180,8 @@ export const searchPinyin = {
   "embedding-cost": "embeddingweiduyuchengben embedding wei du yu cheng ben embeddingwdycb",
   "context-window": "shangxiawenchuangkoukeshihua shang xia wen chuang kou ke shi hua sxwckksh",
   "sse-parser": "sseliushixiangyingjiexi sse liu shi xiang ying jie xi sselsxyjx",
-  "prompt-security": "system promptanquanjiancha system prompt an quan jian cha system promptaqjc"
+  "prompt-security": "system promptanquanjiancha system prompt an quan jian cha system promptaqjc",
+  "audio-player": "yinpinbofangqi yin pin bo fang qi ypbfq",
+  "video-player": "shipinbofangqi shi pin bo fang qi spbfq",
+  "audio-info": "yinpinxinxishibie yin pin xin xi shi bie ypxxsb"
 }
