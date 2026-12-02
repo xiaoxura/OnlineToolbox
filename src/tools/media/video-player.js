@@ -1,14 +1,26 @@
 // 本地视频播放器：拖入视频文件，在浏览器内直接播放。
-// 额外提供分辨率显示与播放速度调节。文件不会上传到任何服务器。
+// 额外提供编码/分辨率信息、播放速度调节与失败诊断。文件不会上传到任何服务器。
 
 import '../../styles/tools/drop-area.css'
 import '../../styles/tools/media.css'
 import { createElement, createSection } from '../../utils/dom.js'
-import { sniffContainer, CONTAINER_INFO } from './media-sniff.js'
-import { createMediaDropArea, createFormatChip, formatMediaSize, readPrefix, revokeUrls } from './media-ui.js'
+import { analyze, formatDuration } from './media-sniff.js'
+import {
+  createMediaDropArea,
+  createFormatChip,
+  formatMediaSize,
+  formatTrackSummary,
+  annotateTracks,
+  readPrefix,
+  revokeUrls
+} from './media-ui.js'
+import { describeCodecWarning, describePlaybackProblem } from './media-diagnostics.js'
+import { copyToClipboard } from '../../utils/clipboard.js'
 import icons from '../../icons.js'
 
-const PREFIX_LIMIT = 256 * 1024
+// 1 MB: large enough to reach a `moov` box placed at the end by encoders
+// without faststart, while still being a cheap prefix read.
+const PREFIX_LIMIT = 1024 * 1024
 
 const VIDEO_EXTENSIONS = [
   '.mp4',
@@ -36,6 +48,10 @@ export default {
     let objectUrls = []
     let playlist = []
     let currentIndex = -1
+    // Set when the page's CSP refuses to load blob: media; see the error
+    // handler below. Without this flag the failure looks like a codec problem.
+    let cspBlocked = false
+    let errorTimer = 0
 
     const status = createElement('p', {
       className: 'media-status',
@@ -54,6 +70,7 @@ export default {
 
     const title = createElement('div', { className: 'media-now-playing', textContent: '尚未选择文件' })
     const metaLine = createElement('div', { className: 'media-meta-line' })
+    const problemBox = createElement('div', { className: 'media-problem', role: 'alert', hidden: '' })
 
     const speedSelect = createElement(
       'select',
@@ -95,7 +112,7 @@ export default {
     const playlistElement = createElement('ul', { className: 'media-playlist', 'aria-label': '播放列表' })
     const playlistSection = createSection('播放列表', playlistElement)
 
-    const { area } = createMediaDropArea({
+    const { wrap } = createMediaDropArea({
       icon: icons.video,
       title: '选择视频文件（可多选）',
       text: '也可以把视频文件拖放到此处；文件仅在浏览器内读取，不会上传',
@@ -108,27 +125,34 @@ export default {
       for (const file of files) {
         const url = URL.createObjectURL(file)
         objectUrls.push(url)
-        const entry = { file, url, name: file.name, size: file.size, sniffed: null }
+        const entry = { file, url, name: file.name, size: file.size, analysis: null, tracks: [] }
         playlist.push(entry)
         readPrefix(file, PREFIX_LIMIT)
           .then(bytes => {
-            const id = sniffContainer(bytes)
-            entry.sniffed = id
-              ? { id, ...CONTAINER_INFO[id], native: ['mp4', 'webm', 'mov', 'ogg-vorbis', 'ogg-opus', 'flac', 'wav', 'mp3'].includes(id) }
-              : null
+            const result = analyze(bytes, { fileSize: file.size, hintExt: extensionOf(file.name) })
+            entry.analysis = result
+            entry.tracks = annotateTracks(result.tracks || [])
           })
           .catch(() => {})
-          .finally(() => renderPlaylist())
+          .finally(() => {
+            renderPlaylist()
+            if (entry === playlist[currentIndex]) renderInfo(entry)
+          })
       }
       status.textContent = `已加入 ${playlist.length} 个文件`
       renderPlaylist()
       if (currentIndex < 0 && playlist.length) playIndex(0)
     }
 
+    function extensionOf(name) {
+      const dot = name.lastIndexOf('.')
+      return dot >= 0 ? name.slice(dot) : ''
+    }
+
     function renderPlaylist() {
       playlistElement.textContent = ''
       playlist.forEach((entry, index) => {
-        const chip = createFormatChip(entry.sniffed)
+        const chip = createFormatChip(entry.analysis?.container)
         chip.classList.add('media-chip-sm')
         playlistElement.appendChild(
           createElement('li', { className: `media-playlist-item ${index === currentIndex ? 'is-active' : ''}` }, [
@@ -152,25 +176,72 @@ export default {
       nextButton.disabled = playlist.length === 0
     }
 
+    // Container + real codec summary ("MP4 · H.264/AVC（High@4.0） 1920×1080"),
+    // plus an upfront warning when the codec itself is known to be unsupported.
+    function renderInfo(entry) {
+      metaLine.textContent = ''
+      const analysis = entry.analysis
+      if (analysis?.container) metaLine.appendChild(createFormatChip(analysis.container))
+      const summary = formatTrackSummary(entry.tracks)
+      if (summary) {
+        metaLine.appendChild(createElement('span', { className: 'media-codec-summary', textContent: summary }))
+      } else if (analysis?.container && !analysis.container.native) {
+        metaLine.appendChild(
+          createElement('span', {
+            className: 'media-warning',
+            textContent: '该容器能否播放取决于浏览器（MKV/AVI/WMV/FLV 等），若打不开会在下方说明原因'
+          })
+        )
+      }
+      if (analysis?.durationSeconds) {
+        metaLine.appendChild(
+          createElement('span', { className: 'media-duration', textContent: `时长 ${formatDuration(analysis.durationSeconds)}` })
+        )
+      }
+      const warning = describeCodecWarning(entry.tracks)
+      if (warning) metaLine.appendChild(createElement('span', { className: 'media-warning', textContent: warning }))
+    }
+
+    function clearProblem() {
+      problemBox.hidden = true
+      problemBox.textContent = ''
+    }
+
+    function showProblem({ title: problemTitle, detail, command }) {
+      problemBox.textContent = ''
+      problemBox.hidden = false
+      problemBox.append(
+        createElement('p', { className: 'media-problem-title', textContent: problemTitle }),
+        createElement('p', { className: 'media-problem-detail', textContent: detail })
+      )
+      if (command) {
+        problemBox.appendChild(
+          createElement('div', { className: 'media-command' }, [
+            createElement('code', { className: 'media-command-text', textContent: command }),
+            createElement('button', {
+              className: 'btn btn-secondary media-command-copy',
+              type: 'button',
+              textContent: '复制命令',
+              onClick: () => copyToClipboard(command)
+            })
+          ])
+        )
+      }
+    }
+
     function playIndex(index) {
       if (!playlist.length) return
       const entry = playlist[(index + playlist.length) % playlist.length]
       currentIndex = playlist.indexOf(entry)
+      cspBlocked = false
+      clearProblem()
       video.src = entry.url
       title.textContent = `${currentIndex + 1}/${playlist.length} · ${entry.name}`
-      metaLine.textContent = ''
-      if (entry.sniffed) {
-        metaLine.appendChild(createFormatChip(entry.sniffed))
-        if (!entry.sniffed.native) {
-          metaLine.appendChild(
-            createElement('span', {
-              className: 'media-warning',
-              textContent: '该格式浏览器原生不支持（MKV/AVI/WMV/FLV 等），若黑屏请先转码为 MP4/WebM'
-            })
-          )
-        }
-      }
-      video.play().catch(() => {})
+      renderInfo(entry)
+      video.play().catch(() => {
+        // Autoplay policy or unsupported codec; the error event or the user
+        // pressing play will surface the diagnosis.
+      })
       renderPlaylist()
     }
 
@@ -182,6 +253,10 @@ export default {
     video.addEventListener('loadedmetadata', () => {
       const existing = metaLine.querySelector('.media-resolution')
       if (existing) existing.remove()
+      if (!video.videoWidth || !video.videoHeight) return
+      // The box parser already showed resolution/duration when moov was in the
+      // read prefix; only fill them in when the header lacked that information.
+      if (/\d+×\d+/.test(metaLine.textContent)) return
       metaLine.appendChild(
         createElement('span', {
           className: 'media-resolution',
@@ -197,20 +272,41 @@ export default {
     video.addEventListener('error', () => {
       const entry = playlist[currentIndex]
       if (!entry) return
-      metaLine.appendChild(
-        createElement('span', {
-          className: 'media-warning',
-          textContent: '无法解码该文件：可能是编码（如 HEVC）或容器（MKV/AVI/RMVB）不受支持，建议先用 ffmpeg 转码为 H.264 + MP4。'
-        })
-      )
+      // The CSP violation event can be dispatched after the media error event,
+      // so give it a beat before deciding the cause.
+      clearTimeout(errorTimer)
+      errorTimer = setTimeout(() => {
+        if (playlist[currentIndex] !== entry) return
+        showProblem(
+          describePlaybackProblem({
+            fileName: entry.name,
+            errorCode: video.error?.code ?? null,
+            errorMessage: video.error?.message || '',
+            container: entry.analysis?.container || null,
+            tracks: entry.tracks,
+            cspBlocked
+          })
+        )
+      }, 60)
     })
 
-    const playerBody = createElement('div', { className: 'media-player-body' }, [video, title, metaLine, controls])
+    function onCspViolation(event) {
+      const directive = event.effectiveDirective || event.violatedDirective || ''
+      const blocked = event.blockedURI || ''
+      if (directive.startsWith('media-src') || (directive === 'default-src' && blocked.startsWith('blob:'))) {
+        cspBlocked = true
+      }
+    }
+    document.addEventListener('securitypolicyviolation', onCspViolation)
+
+    const playerBody = createElement('div', { className: 'media-player-body' }, [video, title, metaLine, problemBox, controls])
     const playerSection = createSection('播放器', playerBody)
 
-    container.append(area, status, playerSection, playlistSection)
+    container.append(wrap, status, playerSection, playlistSection)
 
     return () => {
+      document.removeEventListener('securitypolicyviolation', onCspViolation)
+      clearTimeout(errorTimer)
       video.pause()
       video.removeAttribute('src')
       video.load()

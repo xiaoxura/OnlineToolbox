@@ -116,6 +116,7 @@ export function sniffContainer(bytes) {
   }
   if (ascii4 === 'OggS') return sniffOggCodec(bytes)
   if (asciiAt(bytes, 4, 4) === 'ftyp') return sniffIsoBmff(bytes)
+  if (QUICKTIME_LEADING_BOXES.has(asciiAt(bytes, 4, 4)) && readU32BE(bytes, 0) >= 8) return 'mov'
   if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return sniffMatroska(bytes)
   if (ascii4 === 'MAC ') return 'ape'
   if (ascii4 === 'wvpk') return 'wv'
@@ -161,14 +162,16 @@ function sniffOggCodec(bytes) {
   return 'ogg'
 }
 
+// QuickTime files exported by some encoders have no `ftyp` box and start
+// directly with `moov`/`mdat`, so the brand check alone would miss them.
+const QUICKTIME_LEADING_BOXES = new Set(['moov', 'mdat', 'wide', 'free', 'skip', 'pnot'])
+
 function sniffIsoBmff(bytes) {
   const brand = asciiAt(bytes, 8, 4)
-  if (brand === 'M4A ' || brand === 'M4B ' || brand === 'M4P ') return 'mp4'
   if (brand === 'qt  ') return 'mov'
-  if (brand === 'mp42' || brand === 'mp41' || brand === 'isom' || brand === 'avc1' || brand === 'dash' || brand === 'iso5') {
-    // Could be audio-only or video; treated as the MP4 family.
-    return 'mp4'
-  }
+  if (brand === 'M4A ' || brand === 'M4B ' || brand === 'M4P ' || brand === '3gp4' || brand === '3gp5') return 'mp4'
+  // Everything else in the ISO-BMFF family (mp41/mp42/isom/avc1/dash/M4V ...)
+  // is treated as the MP4 family; codec details come from the box parser.
   return 'mp4'
 }
 
@@ -394,32 +397,290 @@ function parseVorbisComments(bytes, limit) {
   return Object.keys(tags).length ? tags : null
 }
 
-// MP4 family: look for codec fourccs inside the first `limit` bytes.
-function parseMp4Codec(bytes, limit) {
-  const audioHints = [
-    ['esds', 'AAC'],
-    ['mp4a', 'AAC'],
-    ['alac', 'ALAC'],
-    ['ac-3', 'AC-3'],
-    ['ec-3', 'E-AC-3'],
-    ['Opus', 'Opus'],
-    ['fLaC', 'FLAC']
-  ]
-  const videoHints = [
-    ['avc1', 'H.264/AVC'],
-    ['hvc1', 'H.265/HEVC'],
-    ['hev1', 'H.265/HEVC'],
-    ['av01', 'AV1'],
-    ['vp09', 'VP9'],
-    ['mp4v', 'MPEG-4 Visual']
-  ]
-  for (const [marker, name] of audioHints) {
-    if (indexOfAscii(bytes, marker, 0, limit) >= 0) return { audio: name }
+// ---- ISO-BMFF (MP4 / MOV / M4A) box parsing --------------------------------
+//
+// MP4 is a tree of length-prefixed boxes. Walking `moov > trak > mdia > hdlr +
+// stsd` gives the real sample-entry fourcc per track, plus frame size and audio
+// parameters. The earlier "scan the prefix for a fourcc string" approach also
+// matched bytes inside hashes and could not tell an AAC audio track from the
+// video track of the same file.
+
+// Boxes we descend into while looking for tracks/handlers/sample entries.
+const ISO_BMFF_CONTAINERS = new Set(['moov', 'trak', 'mdia', 'minf', 'stbl', 'mvex', 'edts', 'dinf', 'udta', 'moof', 'traf'])
+
+// Sample-entry fourcc -> human readable codec. Keep tiny: only entries whose
+// playability actually differs in browsers need to be recognised.
+const ISO_VIDEO_CODECS = {
+  avc1: 'H.264/AVC',
+  avc3: 'H.264/AVC',
+  hvc1: 'H.265/HEVC',
+  hev1: 'H.265/HEVC',
+  dvh1: 'Dolby Vision (HEVC)',
+  dvhe: 'Dolby Vision (HEVC)',
+  av01: 'AV1',
+  vp09: 'VP9',
+  vp08: 'VP8',
+  mp4v: 'MPEG-4 Visual',
+  jpeg: 'Motion JPEG',
+  mjpa: 'Motion JPEG',
+  mjpb: 'Motion JPEG',
+  ap4h: 'Apple ProRes',
+  vvc1: 'H.266/VVC',
+  vvi1: 'H.266/VVC'
+}
+
+const ISO_AUDIO_CODECS = {
+  mp4a: 'AAC',
+  'ac-3': 'AC-3',
+  'ec-3': 'E-AC-3',
+  'ac-4': 'AC-4',
+  Opus: 'Opus',
+  fLaC: 'FLAC',
+  alac: 'ALAC',
+  'mp3 ': 'MP3',
+  '.mp3': 'MP3',
+  sowt: 'PCM',
+  twos: 'PCM',
+  lpcm: 'PCM',
+  in24: 'PCM',
+  in32: 'PCM',
+  fl32: 'PCM',
+  raw: 'PCM',
+  samr: 'AMR-NB',
+  sawb: 'AMR-WB',
+  dtsc: 'DTS',
+  dtsh: 'DTS-HD',
+  dtsl: 'DTS-HD MA',
+  mlpa: 'TrueHD'
+}
+
+const AVC_PROFILES = {
+  66: 'Baseline',
+  77: 'Main',
+  88: 'Extended',
+  100: 'High',
+  110: 'High 10',
+  122: 'High 4:2:2',
+  144: 'High 4:4:4',
+  244: 'High 4:4:4 Predictive'
+}
+
+const HEVC_PROFILES = {
+  1: 'Main',
+  2: 'Main 10',
+  3: 'Main Still Picture',
+  4: 'Range Extensions',
+  5: 'High Throughput'
+}
+
+// Reads one box header. Returns null when the buffer is too short or the box
+// size is unusable; a box cut off by the read limit is flagged as `truncated`
+// so callers can fill in what they already have and stop cleanly.
+function readIsoBox(bytes, offset, end) {
+  if (offset + 8 > end) return null
+  let size = readU32BE(bytes, offset)
+  const type = asciiAt(bytes, offset + 4, 4)
+  let headerSize = 8
+  if (size === 1) {
+    if (offset + 16 > end) return null
+    size = readU32BE(bytes, offset + 8) * 2 ** 32 + readU32BE(bytes, offset + 12)
+    headerSize = 16
+  } else if (size === 0) {
+    size = end - offset
   }
-  for (const [marker, name] of videoHints) {
-    if (indexOfAscii(bytes, marker, 0, limit) >= 0) return { video: name }
+  if (size < headerSize) return null
+  return {
+    type,
+    size,
+    headerSize,
+    start: offset,
+    end: Math.min(offset + size, end),
+    truncated: offset + size > end
+  }
+}
+
+// Iterates the direct children of [start, end).
+function eachIsoBox(bytes, start, end, visit) {
+  let offset = start
+  while (offset + 8 <= end) {
+    const box = readIsoBox(bytes, offset, end)
+    if (!box) return
+    visit(box)
+    offset = box.end
+    if (box.truncated) return
+  }
+}
+
+// Depth-first walk over known container boxes.
+function walkIsoBoxes(bytes, start, end, visit, depth = 0) {
+  if (depth > 8) return
+  eachIsoBox(bytes, start, end, box => {
+    visit(box)
+    if (ISO_BMFF_CONTAINERS.has(box.type) && !box.truncated) {
+      walkIsoBoxes(bytes, box.start + box.headerSize, box.end, visit, depth + 1)
+    }
+  })
+}
+
+function findIsoChild(bytes, start, end, type) {
+  let match = null
+  eachIsoBox(bytes, start, end, box => {
+    if (box.type === type) match = box
+  })
+  return match
+}
+
+function parseAvcProfile(bytes, box) {
+  const payload = box.start + box.headerSize
+  if (payload + 4 > box.end) return null
+  const profile = AVC_PROFILES[bytes[payload + 1]]
+  const level = bytes[payload + 3]
+  if (!profile && !level) return null
+  const levelText = level ? `@${(level / 10).toFixed(1)}` : ''
+  return `${profile || `Profile ${bytes[payload + 1]}`}${levelText}`
+}
+
+function parseHevcProfile(bytes, box) {
+  const payload = box.start + box.headerSize
+  if (payload + 13 > box.end) return null
+  const profileIdc = bytes[payload + 1] & 0x1f
+  const level = bytes[payload + 12]
+  const profile = HEVC_PROFILES[profileIdc] || `Profile ${profileIdc}`
+  return level ? `${profile}@L${(level / 30).toFixed(1)}` : profile
+}
+
+// A SampleEntry has an 8-byte box header, then the common sample-entry fields.
+// Video adds resolution at +24/+26 and child boxes after 78 bytes; audio puts
+// channels at +24 and the 16.16 fixed-point sample rate at +32.
+function describeSampleEntry(bytes, entry) {
+  const videoCodec = ISO_VIDEO_CODECS[entry.fourcc]
+  const audioCodec = ISO_AUDIO_CODECS[entry.fourcc]
+  const info = {
+    fourcc: entry.fourcc,
+    codec: videoCodec || audioCodec || `未知 (${entry.fourcc.trim() || '????'})`,
+    kind: videoCodec ? 'video' : audioCodec ? 'audio' : 'other',
+    width: null,
+    height: null,
+    channels: null,
+    sampleRate: null,
+    profile: null,
+    encrypted: entry.fourcc === 'encv' || entry.fourcc === 'enca'
+  }
+  const payload = entry.start + entry.headerSize
+  if (info.encrypted) {
+    info.codec = 'DRM 加密'
+    info.kind = entry.fourcc === 'encv' ? 'video' : 'audio'
+    return info
+  }
+  if (videoCodec) {
+    if (payload + 28 <= entry.end) {
+      info.width = readU16BE(bytes, payload + 24) || null
+      info.height = readU16BE(bytes, payload + 26) || null
+    }
+    const childStart = payload + 78
+    const avcC = findIsoChild(bytes, childStart, entry.end, 'avcC')
+    if (avcC) info.profile = parseAvcProfile(bytes, avcC)
+    const hvcC = avcC ? null : findIsoChild(bytes, childStart, entry.end, 'hvcC')
+    if (hvcC) info.profile = parseHevcProfile(bytes, hvcC)
+  } else if (audioCodec) {
+    // version(2) revision(2) vendor(4) sit between the sample-entry header and
+    // channelcount, so channels are at +16 and the 16.16 sample rate at +24.
+    if (payload + 28 <= entry.end) {
+      info.channels = readU16BE(bytes, payload + 16) || null
+      const sampleRate = readU32BE(bytes, payload + 24)
+      info.sampleRate = sampleRate ? Math.round(sampleRate / 65536) || null : null
+    }
+  }
+  return info
+}
+
+function parseStsdEntry(bytes, box) {
+  // FullBox: version/flags (4) + entry_count (4), then SampleEntry boxes.
+  const count = readU32BE(bytes, box.start + box.headerSize + 4)
+  let offset = box.start + box.headerSize + 8
+  for (let index = 0; index < count && offset + 8 <= box.end; index += 1) {
+    const entry = readIsoBox(bytes, offset, box.end)
+    if (!entry) return null
+    if (index === 0) return { ...entry, fourcc: entry.type } // first entry is the track's active format
+    offset = entry.end
   }
   return null
+}
+
+function parseTrak(bytes, trak) {
+  let handler = null
+  let entry = null
+  let language = null
+  walkIsoBoxes(bytes, trak.start + trak.headerSize, trak.end, box => {
+    if (box.type === 'hdlr') {
+      handler = asciiAt(bytes, box.start + box.headerSize + 8, 4)
+    } else if (box.type === 'mdhd') {
+      const payload = box.start + box.headerSize
+      if (payload + 22 <= box.end) {
+        const packed = readU16BE(bytes, payload + (bytes[payload] === 1 ? 32 : 20))
+        // ISO-639-2/T packed into three 5-bit letters.
+        language = String.fromCharCode(((packed >> 10) & 0x1f) + 0x60, ((packed >> 5) & 0x1f) + 0x60, (packed & 0x1f) + 0x60)
+      }
+    } else if (box.type === 'stsd' && !entry) {
+      entry = parseStsdEntry(bytes, box)
+    }
+  })
+  if (!entry) return null
+  const info = describeSampleEntry(bytes, entry)
+  if (info.kind === 'other' && (handler === 'text' || handler === 'sbtl' || handler === 'subt' || handler === 'clcp')) return null
+  if (handler === 'vide') info.kind = 'video'
+  if (handler === 'soun') info.kind = 'audio'
+  if (info.kind === 'other') return null
+  if (language) info.language = language === 'und' ? null : language
+  return info
+}
+
+function parseMvhdDuration(bytes, box) {
+  const payload = box.start + box.headerSize
+  if (payload + 20 > box.end) return null
+  const version = bytes[payload]
+  const timescale = version === 1 ? readU32BE(bytes, payload + 20) : readU32BE(bytes, payload + 12)
+  const duration =
+    version === 1 ? readU32BE(bytes, payload + 24) * 2 ** 32 + readU32BE(bytes, payload + 28) : readU32BE(bytes, payload + 16)
+  if (!timescale || !duration) return null
+  // All-ones duration means "unknown" (typical for fragmented MP4).
+  if (version === 0 && duration === 0xffffffff) return null
+  const seconds = duration / timescale
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null
+}
+
+// Cheap summary used by the players and by `analyze`: brands, duration, and
+// one entry per audio/video track. `limit` is the number of bytes actually read
+// from the file, so a moov at EOF simply yields zero tracks.
+export function parseIsoBmff(bytes, limit = bytes?.length || 0) {
+  const end = Math.min(bytes?.length || 0, limit)
+  const result = { brands: [], tracks: [], durationSeconds: null, fragmented: false, moovFound: false }
+  if (!bytes || end < 8) return result
+
+  eachIsoBox(bytes, 0, end, box => {
+    if (box.type === 'ftyp') {
+      const brand = asciiAt(bytes, box.start + 8, 4)
+      if (/^[\x20-\x7e]{4}$/.test(brand)) result.brands.push(brand)
+      for (let cursor = box.start + 16; cursor + 4 <= box.end; cursor += 4) {
+        const compatible = asciiAt(bytes, cursor, 4)
+        if (/^[\x20-\x7e]{4}$/.test(compatible)) result.brands.push(compatible)
+      }
+    } else if (box.type === 'moov') {
+      result.moovFound = true
+      eachIsoBox(bytes, box.start + box.headerSize, box.end, child => {
+        if (child.type === 'mvhd') result.durationSeconds = result.durationSeconds || parseMvhdDuration(bytes, child)
+        else if (child.type === 'mvex') result.fragmented = true
+        else if (child.type === 'trak') {
+          const track = parseTrak(bytes, child)
+          if (track) result.tracks.push(track)
+        }
+      })
+    } else if (box.type === 'moof') {
+      result.fragmented = true
+    }
+  })
+  result.brands = Array.from(new Set(result.brands))
+  return result
 }
 
 function parseMatroskaCodec(bytes, limit) {
@@ -465,6 +726,7 @@ export function analyze(bytes, { fileSize = null, hintExt = '' } = {}) {
   const details = []
   let tags = null
   let codec = null
+  let tracks = []
   let durationSeconds = null
 
   if (containerId === 'wav') {
@@ -494,18 +756,46 @@ export function analyze(bytes, { fileSize = null, hintExt = '' } = {}) {
       details.push({ label: 'ID3 版本', value: id3.version })
     }
     codec = 'MPEG Layer III'
-  } else if (containerId === 'mp4') {
-    const codecInfo = parseMp4Codec(bytes, Math.min(bytes.length, 512 * 1024))
-    if (codecInfo?.audio) {
-      codec = codecInfo.audio
-      details.push({ label: '音频编码', value: codecInfo.audio })
+  } else if (containerId === 'mp4' || containerId === 'mov') {
+    const parsed = parseIsoBmff(bytes)
+    tracks = parsed.tracks
+    durationSeconds = parsed.durationSeconds
+    const videoTrack = tracks.find(track => track.kind === 'video')
+    const audioTrack = tracks.find(track => track.kind === 'audio')
+    for (const track of tracks) {
+      if (track.encrypted) {
+        warnings.push('轨道被 DRM 加密（encv/enca），浏览器只能播放带许可证的媒体，本地文件无法解码')
+        continue
+      }
+      if (track.kind === 'video') {
+        details.push({
+          label: '视频编码',
+          value: `${track.codec}${track.profile ? `（${track.profile}）` : ''} · ${track.fourcc}`
+        })
+        if (track.width && track.height) details.push({ label: '分辨率', value: `${track.width}×${track.height}` })
+      } else if (track.kind === 'audio') {
+        details.push({ label: '音频编码', value: `${track.codec} · ${track.fourcc.trim()}` })
+        const audioBits = []
+        if (track.channels) audioBits.push(`${track.channels} 声道`)
+        if (track.sampleRate) audioBits.push(`${track.sampleRate.toLocaleString()} Hz`)
+        if (audioBits.length) details.push({ label: '音频参数', value: audioBits.join(' · ') })
+      }
     }
-    if (codecInfo?.video) {
-      codec = codecInfo.video
-      details.push({ label: '视频编码', value: codecInfo.video })
+    codec = videoTrack?.codec || audioTrack?.codec || null
+    if (!parsed.moovFound) {
+      const total = fileSize && fileSize > bytes.length ? `（文件共 ${formatBytes(fileSize)}）` : ''
+      warnings.push(
+        `已读取的前 ${formatBytes(bytes.length)}${total} 内没有 moov 元数据（未启用 faststart 时 moov 位于文件尾部），编码与时长需要读取完整文件后才能确定`
+      )
     }
-    if (!codecInfo && (fileSize || bytes.length) > 512 * 1024) {
-      warnings.push('MP4 的 moov 元数据未出现在文件前 512 KB，编码与时长信息不可用（文件较大或 moov 在尾部）')
+    if (parsed.fragmented) warnings.push('分片 MP4（moof）：时长需要读取索引后才能确定，部分浏览器不支持直接跳转')
+    if (videoTrack && (videoTrack.fourcc === 'hvc1' || videoTrack.fourcc === 'hev1')) {
+      warnings.push(
+        '视频编码是 H.265/HEVC：Chrome 与 Firefox 默认不含 HEVC 解码器（Safari、带硬件解码的 Windows/macOS 可以播放），其他浏览器需转码为 H.264 或 AV1'
+      )
+    }
+    if (videoTrack && videoTrack.fourcc === 'mp4v') {
+      warnings.push('视频编码是 MPEG-4 Visual（DivX/Xvid 时代）：几乎所有现代浏览器都不再支持，需转码为 H.264')
     }
   } else if (containerId === 'webm' || containerId === 'mkv') {
     const codecInfo = parseMatroskaCodec(bytes, Math.min(bytes.length, 512 * 1024))
@@ -529,6 +819,7 @@ export function analyze(bytes, { fileSize = null, hintExt = '' } = {}) {
   const result = {
     container: { id: containerId, ...info, native },
     codec,
+    tracks,
     details,
     tags,
     warnings,

@@ -5,7 +5,7 @@ import '../../styles/tools/drop-area.css'
 import '../../styles/tools/media.css'
 import { createElement, createSection, createTableScroll } from '../../utils/dom.js'
 import { analyze } from './media-sniff.js'
-import { createMediaDropArea, createFormatChip, readPrefix } from './media-ui.js'
+import { createMediaDropArea, createFormatChip, probeCodecSupport, readPrefix } from './media-ui.js'
 import icons from '../../icons.js'
 
 // MP4 的 moov 可能在尾部，多读一些；其余格式几 KB 足够。
@@ -61,7 +61,7 @@ export default {
     const resultWrap = createElement('div', { className: 'media-info-result' })
     const emptyHint = createElement('p', { className: 'media-empty', textContent: '尚未选择文件' })
 
-    const { area } = createMediaDropArea({
+    const { wrap } = createMediaDropArea({
       icon: icons['audio-info'],
       title: '选择音频文件',
       text: '也可以把文件拖放到此处；分析在浏览器内完成，不会上传',
@@ -108,6 +108,13 @@ export default {
         )
       }
       if (result.codec) rows.unshift({ label: '编码', value: result.codec })
+      // Codec-level support: MP4/MOV can carry codecs the browser cannot decode.
+      for (const track of result.tracks || []) {
+        const support = probeCodecSupport(track.fourcc)
+        const kind = track.kind === 'video' ? '视频' : '音频'
+        const supportText = support === null ? '未知' : support ? '可以播放' : '不支持（需转码）'
+        rows.push({ label: `${kind}轨道（${track.fourcc.trim()}）`, value: `${track.codec} · 浏览器${supportText}` })
+      }
       if (result.tags) {
         const tagMap = { title: '标题', artist: '艺术家', album: '专辑', year: '年份', genre: '流派' }
         for (const [key, label] of Object.entries(tagMap)) {
@@ -134,6 +141,6 @@ export default {
 
     const resultSection = createSection('识别结果', createElement('div', { className: 'media-info-body' }, [emptyHint, resultWrap]))
 
-    container.append(area, status, resultSection)
+    container.append(wrap, status, resultSection)
   }
 }

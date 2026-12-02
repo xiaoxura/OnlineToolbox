@@ -5,23 +5,21 @@
 import '../../styles/tools/drop-area.css'
 import '../../styles/tools/media.css'
 import { createElement, createSection } from '../../utils/dom.js'
-import { analyze } from './media-sniff.js'
-import { createMediaDropArea, createFormatChip, formatMediaSize, readPrefix, revokeUrls, detectNativeSupport } from './media-ui.js'
+import { analyze, formatDuration } from './media-sniff.js'
+import {
+  createMediaDropArea,
+  createFormatChip,
+  formatMediaSize,
+  formatTrackSummary,
+  annotateTracks,
+  readPrefix,
+  revokeUrls
+} from './media-ui.js'
+import { describeCodecWarning, describePlaybackProblem } from './media-diagnostics.js'
+import { copyToClipboard } from '../../utils/clipboard.js'
 import icons from '../../icons.js'
 
 const PREFIX_LIMIT = 512 * 1024
-
-// Probed once per render; drives the chip colors in the playlist.
-const SUPPORT_PROBES = {
-  mp3: 'audio/mpeg',
-  'aac-adts': 'audio/aac',
-  flac: 'audio/flac',
-  wav: 'audio/wav',
-  'ogg-opus': 'audio/ogg; codecs=opus',
-  'ogg-vorbis': 'audio/ogg; codecs=vorbis',
-  mp4: 'audio/mp4',
-  webm: 'audio/webm'
-}
 
 const AUDIO_EXTENSIONS = [
   '.mp3',
@@ -66,9 +64,12 @@ const dropIcon = icons.audio
 export default {
   render(container) {
     let objectUrls = []
-    let playlist = [] // { file, url, name, size, sniffed, supported }
+    let playlist = [] // { file, url, name, size, analysis, tracks }
     let currentIndex = -1
-    const nativeSupport = detectNativeSupport(SUPPORT_PROBES)
+    // Set when the page CSP refuses blob: media; without it a CSP block looks
+    // exactly like an unsupported codec (MEDIA_ERR_SRC_NOT_SUPPORTED).
+    let cspBlocked = false
+    let errorTimer = 0
     let audioContext = null
     let analyser = null
     let sourceNode = null
@@ -91,6 +92,7 @@ export default {
 
     const title = createElement('div', { className: 'media-now-playing', textContent: '尚未选择文件' })
     const metaLine = createElement('div', { className: 'media-meta-line' })
+    const problemBox = createElement('div', { className: 'media-problem', role: 'alert', hidden: '' })
 
     const playButton = createElement('button', {
       className: 'btn btn-secondary',
@@ -141,7 +143,7 @@ export default {
     const playlistElement = createElement('ul', { className: 'media-playlist', id: 'audio-playlist', 'aria-label': '播放列表' })
     const playlistSection = createSection('播放列表', playlistElement)
 
-    const { area, fileInput } = createMediaDropArea({
+    const { wrap, fileInput } = createMediaDropArea({
       icon: dropIcon,
       title: '选择音频文件（可多选）',
       text: '也可以把音频文件拖放到此处；文件仅在浏览器内读取，不会上传',
@@ -154,15 +156,19 @@ export default {
       for (const file of files) {
         const url = URL.createObjectURL(file)
         objectUrls.push(url)
-        const entry = { file, url, name: file.name, size: file.size, sniffed: null, supported: null }
+        const entry = { file, url, name: file.name, size: file.size, analysis: null, tracks: [] }
         playlist.push(entry)
         readPrefix(file, PREFIX_LIMIT)
           .then(bytes => {
-            entry.sniffed = analyze(bytes, { fileSize: file.size, hintExt: extensionOf(file.name) }).container
-            entry.supported = entry.sniffed ? nativeSupport[entry.sniffed.id] !== false && entry.sniffed.native : null
+            const result = analyze(bytes, { fileSize: file.size, hintExt: extensionOf(file.name) })
+            entry.analysis = result
+            entry.tracks = annotateTracks(result.tracks || [])
           })
           .catch(() => {})
-          .finally(() => renderPlaylist())
+          .finally(() => {
+            renderPlaylist()
+            if (entry === playlist[currentIndex]) renderInfo(entry)
+          })
       }
       status.textContent = `已加入 ${playlist.length} 个文件`
       renderPlaylist()
@@ -177,7 +183,7 @@ export default {
     function renderPlaylist() {
       playlistElement.textContent = ''
       playlist.forEach((entry, index) => {
-        const chip = createFormatChip(entry.sniffed)
+        const chip = createFormatChip(entry.analysis?.container)
         chip.classList.add('media-chip-sm')
         const item = createElement('li', { className: `media-playlist-item ${index === currentIndex ? 'is-active' : ''}` }, [
           createElement(
@@ -200,24 +206,65 @@ export default {
       nextButton.disabled = playlist.length === 0
     }
 
+    function renderInfo(entry) {
+      metaLine.textContent = ''
+      if (!entry.analysis) return
+      metaLine.appendChild(createFormatChip(entry.analysis.container))
+      const summary = formatTrackSummary(entry.tracks)
+      if (summary) metaLine.appendChild(createElement('span', { className: 'media-codec-summary', textContent: summary }))
+      if (!entry.analysis.container?.native) {
+        metaLine.appendChild(
+          createElement('span', {
+            className: 'media-warning',
+            textContent: '该格式通常无法直接播放（APE/TTA/WavPack 等需先转换为 MP3/FLAC），失败原因见下方'
+          })
+        )
+      }
+      if (entry.analysis.durationSeconds) {
+        metaLine.appendChild(
+          createElement('span', { className: 'media-duration', textContent: `时长 ${formatDuration(entry.analysis.durationSeconds)}` })
+        )
+      }
+      const warning = describeCodecWarning(entry.tracks)
+      if (warning) metaLine.appendChild(createElement('span', { className: 'media-warning', textContent: warning }))
+    }
+
+    function clearProblem() {
+      problemBox.hidden = true
+      problemBox.textContent = ''
+    }
+
+    function showProblem({ title: problemTitle, detail, command }) {
+      problemBox.textContent = ''
+      problemBox.hidden = false
+      problemBox.append(
+        createElement('p', { className: 'media-problem-title', textContent: problemTitle }),
+        createElement('p', { className: 'media-problem-detail', textContent: detail })
+      )
+      if (command) {
+        problemBox.appendChild(
+          createElement('div', { className: 'media-command' }, [
+            createElement('code', { className: 'media-command-text', textContent: command }),
+            createElement('button', {
+              className: 'btn btn-secondary media-command-copy',
+              type: 'button',
+              textContent: '复制命令',
+              onClick: () => copyToClipboard(command)
+            })
+          ])
+        )
+      }
+    }
+
     function playIndex(index) {
       if (!playlist.length) return
       const entry = playlist[(index + playlist.length) % playlist.length]
       currentIndex = playlist.indexOf(entry)
+      cspBlocked = false
+      clearProblem()
       audio.src = entry.url
       title.textContent = `${currentIndex + 1}/${playlist.length} · ${entry.name}`
-      metaLine.textContent = ''
-      if (entry.sniffed) {
-        metaLine.appendChild(createFormatChip(entry.sniffed))
-        if (entry.sniffed && !entry.sniffed.native) {
-          metaLine.appendChild(
-            createElement('span', {
-              className: 'media-warning',
-              textContent: '该格式浏览器原生不支持，若无法出声请先转码'
-            })
-          )
-        }
-      }
+      renderInfo(entry)
       audio.play().catch(() => {
         // Autoplay policy or unsupported codec; the element shows the error.
       })
@@ -237,15 +284,32 @@ export default {
     audio.addEventListener('error', () => {
       const entry = playlist[currentIndex]
       if (!entry) return
-      const sniffedName = entry.sniffed?.name || entry.name.split('.').pop()?.toUpperCase()
-      metaLine.textContent = ''
-      metaLine.appendChild(
-        createElement('span', {
-          className: 'media-warning',
-          textContent: `无法解码 ${sniffedName || '该文件'}：当前浏览器缺少此解码器。APE/TTA/Musepack 等需要先转换为 FLAC/MP3。`
-        })
-      )
+      // The CSP violation event can land after the media error event.
+      clearTimeout(errorTimer)
+      errorTimer = setTimeout(() => {
+        if (playlist[currentIndex] !== entry) return
+        showProblem(
+          describePlaybackProblem({
+            fileName: entry.name,
+            errorCode: audio.error?.code ?? null,
+            errorMessage: audio.error?.message || '',
+            container: entry.analysis?.container || null,
+            tracks: entry.tracks,
+            cspBlocked,
+            mediaKind: 'audio'
+          })
+        )
+      }, 60)
     })
+
+    function onCspViolation(event) {
+      const directive = event.effectiveDirective || event.violatedDirective || ''
+      const blocked = event.blockedURI || ''
+      if (directive.startsWith('media-src') || (directive === 'default-src' && blocked.startsWith('blob:'))) {
+        cspBlocked = true
+      }
+    }
+    document.addEventListener('securitypolicyviolation', onCspViolation)
 
     function ensureVisualizer() {
       if (audioContext || typeof AudioContext === 'undefined') return
@@ -294,12 +358,14 @@ export default {
       }
     })
 
-    const playerBody = createElement('div', { className: 'media-player-body' }, [audio, title, metaLine, canvas, controls])
+    const playerBody = createElement('div', { className: 'media-player-body' }, [audio, title, metaLine, problemBox, canvas, controls])
     const playerSection = createSection('播放器', playerBody)
 
-    container.append(area, status, playerSection, playlistSection)
+    container.append(wrap, status, playerSection, playlistSection)
 
     return () => {
+      document.removeEventListener('securitypolicyviolation', onCspViolation)
+      clearTimeout(errorTimer)
       if (animationHandle) cancelAnimationFrame(animationHandle)
       try {
         sourceNode?.disconnect()

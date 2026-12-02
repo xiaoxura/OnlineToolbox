@@ -101,6 +101,82 @@
   font-size: var(--font-size-sm);
 }
 
+/* 拖放区外层：隐藏的 input 需要挂在文档里（Safari/iOS 只认已挂载的 input） */
+.media-drop {
+  display: block;
+}
+
+.media-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.media-codec-summary {
+  color: var(--color-text-muted);
+}
+
+/* 播放失败诊断：原因 + 转码命令 */
+.media-problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 10px 14px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-warning-text);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+}
+
+.media-problem[hidden] {
+  display: none;
+}
+
+.media-problem p {
+  margin: 0;
+}
+
+.media-problem-title {
+  font-weight: 600;
+}
+
+.media-problem-detail {
+  color: var(--color-text-secondary);
+}
+
+.media-command {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.media-command-copy {
+  align-self: flex-start;
+}
+
+.media-command-text {
+  align-self: stretch;
+  min-width: 0;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .media-resolution {
   color: var(--color-text-muted);
 }

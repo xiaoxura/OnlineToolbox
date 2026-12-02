@@ -39,6 +39,19 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
 if (!URL.createObjectURL) URL.createObjectURL = vi.fn(() => 'blob:test')
 if (!URL.revokeObjectURL) URL.revokeObjectURL = vi.fn()
 
+// jsdom's Blob has no arrayBuffer(); browsers have supported it since 2019 and
+// the media tools read file prefixes with it.
+if (!Blob.prototype.arrayBuffer) {
+  Blob.prototype.arrayBuffer = function arrayBuffer() {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsArrayBuffer(this)
+    })
+  }
+}
+
 vi.mock('qrcode', () => ({
   default: { toCanvas: vi.fn().mockResolvedValue(undefined) }
 }))
