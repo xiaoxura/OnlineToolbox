@@ -183,5 +183,20 @@ export const searchPinyin = {
   "prompt-security": "system promptanquanjiancha system prompt an quan jian cha system promptaqjc",
   "audio-player": "yinpinbofangqi yin pin bo fang qi ypbfq",
   "video-player": "shipinbofangqi shi pin bo fang qi spbfq",
-  "audio-info": "yinpinxinxishibie yin pin xin xi shi bie ypxxsb"
+  "audio-info": "yinpinxinxishibie yin pin xin xi shi bie ypxxsb",
+  "image-resize": "tupianchicuntiaozhengyuxiangsusuofang tu pian chi cun tiao zheng yu xiang su suo fang tpcctzyxssf",
+  "image-lossless-compress": "tupianwusunyasuoyushoushen tu pian wu sun ya suo yu shou shen tpwsysyss",
+  "image-crop": "tupiankeshihuacaijian tu pian ke shi hua cai jian tpkshcj",
+  "image-diff": "tupianduibiyuxiangsuchayi tu pian dui bi yu xiang su cha yi tpdbyxscy",
+  "image-stitch": "tupianpinjieyujiugonggeqietu tu pian pin jie yu jiu gong ge qie tu tppjyjggqt",
+  "curl-to-code": "curljiexiyuzhuandaima curl jie xi yu zhuan dai ma curljxyzdm",
+  "har-viewer": "harzhuabaowenjianfenxi har zhua bao wen jian fen xi harzbwjfx",
+  "hex-viewer": "erjinzhi/ hexwenjianchakanqi er jin zhi / hex wen jian cha kan qi ejz/ hexwjckq",
+  "snowflake-parser": "snowflakexuehuaidjiexi snowflake xue hua id jie xi snowflakexhidjx",
+  "subtitle-tools": "zimuzhuanhuanyushijianzhoupianyi zi mu zhuan huan yu shi jian zhou pian yi zmzhysjzpy",
+  "audio-trimmer": "bendiyinpinboxingcaijian ben di yin pin bo xing cai jian bdypbxcj",
+  "bitwise-calculator": "weiyunsuankeshihuajisuanqi wei yun suan ke shi hua ji suan qi wyskshjsq",
+  "code-snapshot": "daimajietumeihuaqi dai ma jie tu mei hua qi dmjtmhq",
+  "mcp-config": "mcppeizhishengchengyuhuzhuan mcp pei zhi sheng cheng yu hu zhuan mcppzscyhz",
+  "structured-output-schema": "structured outputs schemazhuanhuan structured outputs schema zhuan huan structured outputs schemazh"
 }

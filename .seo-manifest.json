@@ -572,20 +572,20 @@
     "lastmod": "2026-10-30"
   },
   "calculator": {
-    "hash": "a2eabcc5ac269dc0",
-    "lastmod": "2026-10-30"
+    "hash": "ea90cda3043bdbb6",
+    "lastmod": "2026-12-15"
   },
   "big-number": {
-    "hash": "2fa03eec26d4bfcb",
-    "lastmod": "2026-10-30"
+    "hash": "0c485c768f1d3fa9",
+    "lastmod": "2026-12-15"
   },
   "percentage": {
-    "hash": "d2f65005134c61b8",
-    "lastmod": "2026-10-30"
+    "hash": "51e25180f4fb08ce",
+    "lastmod": "2026-12-15"
   },
   "statistics": {
-    "hash": "bcda8fe5b64d05b3",
-    "lastmod": "2026-10-30"
+    "hash": "e3520fc034d53c5e",
+    "lastmod": "2026-12-15"
   },
   "token-counter": {
     "hash": "39a59719849fb48b",
@@ -720,16 +720,76 @@
     "lastmod": "2026-10-30"
   },
   "audio-player": {
-    "hash": "60da26109c7c5609",
-    "lastmod": "2026-12-02"
+    "hash": "38169c7cee8b44c8",
+    "lastmod": "2026-12-15"
   },
   "video-player": {
-    "hash": "a335fe4e5fdb778d",
-    "lastmod": "2026-12-02"
+    "hash": "5644fa3831798ab1",
+    "lastmod": "2026-12-15"
   },
   "audio-info": {
-    "hash": "1d188fb0d3e6372c",
-    "lastmod": "2026-12-02"
+    "hash": "043b7ce6397f3579",
+    "lastmod": "2026-12-15"
+  },
+  "image-resize": {
+    "hash": "39f7dfa590ead326",
+    "lastmod": "2026-12-15"
+  },
+  "image-lossless-compress": {
+    "hash": "c7f45897cffe390a",
+    "lastmod": "2026-12-15"
+  },
+  "image-crop": {
+    "hash": "b8be89ae7d6a90cd",
+    "lastmod": "2026-12-15"
+  },
+  "image-diff": {
+    "hash": "9042ff78e69f68ba",
+    "lastmod": "2026-12-15"
+  },
+  "image-stitch": {
+    "hash": "a205dc10be0efb7e",
+    "lastmod": "2026-12-15"
+  },
+  "curl-to-code": {
+    "hash": "a9d44fda34a479c7",
+    "lastmod": "2026-12-15"
+  },
+  "har-viewer": {
+    "hash": "70dbb7aaf2592e53",
+    "lastmod": "2026-12-15"
+  },
+  "hex-viewer": {
+    "hash": "b9ff3bf5d8c67f44",
+    "lastmod": "2026-12-15"
+  },
+  "snowflake-parser": {
+    "hash": "6dad09c02d86d9b1",
+    "lastmod": "2026-12-15"
+  },
+  "subtitle-tools": {
+    "hash": "cf844bf783f5cfc2",
+    "lastmod": "2026-12-15"
+  },
+  "audio-trimmer": {
+    "hash": "729d297926b5d6b9",
+    "lastmod": "2026-12-15"
+  },
+  "bitwise-calculator": {
+    "hash": "a3bb6e178c2be818",
+    "lastmod": "2026-12-15"
+  },
+  "code-snapshot": {
+    "hash": "0bf300e70115eb4e",
+    "lastmod": "2026-12-15"
+  },
+  "mcp-config": {
+    "hash": "dfeb84083312c30f",
+    "lastmod": "2026-12-15"
+  },
+  "structured-output-schema": {
+    "hash": "3f5e7f35d5be21ee",
+    "lastmod": "2026-12-15"
   },
   "category:encoding": {
     "hash": "074efa6c64457862",
@@ -744,8 +804,8 @@
     "lastmod": "2026-11-30"
   },
   "category:generator": {
-    "hash": "475dc6f87e1b1f7a",
-    "lastmod": "2026-11-30"
+    "hash": "ae18793de1e399c9",
+    "lastmod": "2026-12-15"
   },
   "category:converter": {
     "hash": "fbf574aaba32f078",
@@ -756,27 +816,27 @@
     "lastmod": "2026-11-30"
   },
   "category:devtool": {
-    "hash": "e9c4a6a6dd95e3d5",
-    "lastmod": "2026-11-30"
+    "hash": "e0726c115007d7bb",
+    "lastmod": "2026-12-15"
   },
   "category:image": {
-    "hash": "6aeefff0eba700f0",
-    "lastmod": "2026-11-30"
+    "hash": "a264df335b016e51",
+    "lastmod": "2026-12-15"
   },
   "category:media": {
-    "hash": "5749203c708bcff8",
-    "lastmod": "2026-11-30"
+    "hash": "08b903ee49e07670",
+    "lastmod": "2026-12-15"
   },
   "category:network": {
-    "hash": "c003eeb60b847283",
-    "lastmod": "2026-10-30"
+    "hash": "1ad4e70ee2c07203",
+    "lastmod": "2026-12-15"
   },
   "category:math": {
-    "hash": "7b020118c798f32e",
-    "lastmod": "2026-10-30"
+    "hash": "6723ec91b9c66df8",
+    "lastmod": "2026-12-15"
   },
   "category:ai": {
-    "hash": "6823733e48dad8fe",
-    "lastmod": "2026-10-30"
+    "hash": "1e53eefe66288bdc",
+    "lastmod": "2026-12-15"
   }
 }

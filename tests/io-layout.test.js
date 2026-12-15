@@ -29,7 +29,8 @@ const EXPECT_SPLIT = new Set([
   'javascript', 'yaml', 'toml', 'crontab-systemd', 'x509',
   'json-schema-validator', 'sql-json', 'byte-truncate', 'zh-convert', 'pinyin',
   'data-table', 'og-meta', 'embedding-cost', 'context-window', 'sse-parser',
-  'prompt-security'
+  'prompt-security',
+  'curl-to-code', 'snowflake-parser', 'subtitle-tools', 'structured-output-schema'
 ])
 
 describe('two-column IO layout', () => {

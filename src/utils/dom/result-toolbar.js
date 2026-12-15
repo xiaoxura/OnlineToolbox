@@ -44,7 +44,11 @@ const DOWNLOAD_EXTENSIONS = {
   'nginx-config': 'conf',
   'env-json': 'env',
   'properties-json': 'properties',
-  'gitignore-generator': 'gitignore'
+  'gitignore-generator': 'gitignore',
+  'mcp-config': 'json',
+  'structured-output-schema': 'json',
+  'subtitle-tools': 'srt',
+  'curl-to-code': 'txt'
 }
 
 // Reference/lookup cheat sheets shouldn't get "send to another tool" or

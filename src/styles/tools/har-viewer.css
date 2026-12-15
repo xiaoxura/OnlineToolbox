@@ -1,0 +1,212 @@
+.har-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.har-search-input {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.har-sort-select {
+  min-width: 140px;
+}
+
+.har-table {
+  min-width: 780px;
+}
+
+.har-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.har-table tbody tr:hover {
+  background: var(--color-bg-secondary);
+}
+
+.har-table tbody tr.har-row-selected {
+  background: var(--color-primary-light);
+}
+
+.har-method {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.har-status {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.har-status-2xx {
+  color: var(--color-success-text);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
+}
+
+.har-status-3xx {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  border-color: var(--color-primary-border);
+}
+
+.har-status-4xx {
+  color: var(--color-warning-text);
+  background: var(--color-warning-soft);
+  border-color: var(--color-warning-border);
+}
+
+.har-status-5xx {
+  color: var(--color-danger-text);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+
+.har-url-cell {
+  max-width: 340px;
+}
+
+.har-path {
+  font-weight: 500;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.har-host {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.har-waterfall-cell {
+  min-width: 180px;
+}
+
+.har-waterfall-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.har-waterfall-track {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  background: var(--color-bg-secondary);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.har-waterfall-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  display: flex;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-primary);
+}
+
+.har-bar-connect {
+  background: var(--color-warning);
+}
+
+.har-bar-wait {
+  background: var(--color-primary);
+}
+
+.har-bar-receive {
+  background: var(--color-accent);
+}
+
+.har-bar-error {
+  background: var(--color-danger);
+}
+
+.har-waterfall-time {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.har-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.har-detail-url {
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.har-timings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-sm);
+}
+
+.har-timing-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.har-timing-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.har-timing-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.har-detail-subtitle {
+  margin: 0 0 6px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.har-payload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: 6px;
+}
+
+.har-empty-hint {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

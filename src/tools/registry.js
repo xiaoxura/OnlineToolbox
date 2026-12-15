@@ -204,6 +204,21 @@ export const tools = [
   { id: "audio-player", name: "音频播放器", description: "本地播放音频文件，支持播放列表与频谱可视化，不上传服务器", category: "media", icon: "audio", keywords: ["audio", "player", "音乐", "播放", "本地播放", "flac", "mp3", "ape", "无损", "频谱"], load: () => import("./media/audio-player.js") },
   { id: "video-player", name: "视频播放器", description: "本地播放视频文件，支持播放列表与倍速，不上传服务器", category: "media", icon: "video", keywords: ["video", "player", "视频", "播放", "本地播放", "mp4", "mkv", "webm", "倍速"], load: () => import("./media/video-player.js") },
   { id: "audio-info", name: "音频信息识别", description: "识别音频容器与编码，显示采样率、声道、位深与时长", category: "media", icon: "audio-info", keywords: ["音频信息", "编码识别", "采样率", "位深", "格式", "metadata", "id3", "flac", "标签"], load: () => import("./media/audio-info.js") },
+  { id: "image-resize", name: "图片尺寸调整与像素缩放", description: "将图片按指定像素或比例缩放（如 128px 改 64px），支持像素风最近邻插值", category: "image", icon: "crop", keywords: ["图片缩放", "改尺寸", "像素", "resize", "128px", "64px", "缩放", "分辨率", "最近邻", "像素风"], load: () => import("./image/image-resize.js") },
+  { id: "image-lossless-compress", name: "图片无损压缩与瘦身", description: "二进制无损剥离 PNG/JPEG 冗余元数据块，不重编码、零画质损失", category: "image", icon: "img-to-base64", keywords: ["无损压缩", "图片瘦身", "png 压缩", "jpeg 无损", "lossless", "去元数据", "chunk"], load: () => import("./image/image-lossless-compress.js") },
+  { id: "image-crop", name: "图片可视化裁剪", description: "拖拽选框实时裁剪图片，支持自由与 1:1 / 16:9 / 4:3 等比例锁定", category: "image", icon: "crop", keywords: ["图片裁剪", "拖拽裁剪", "头像裁剪", "crop", "比例裁剪", "切图"], load: () => import("./image/image-crop.js") },
+  { id: "image-diff", name: "图片对比与像素差异", description: "卷帘滑块对比两张图片，或生成像素级差异热力图并统计差异占比", category: "image", icon: "text-diff", keywords: ["图片对比", "像素差异", "image diff", "卷帘对比", "视觉走查", "画质对比"], load: () => import("./image/image-diff.js") },
+  { id: "image-stitch", name: "图片拼接与九宫格切图", description: "多图横向/纵向拼接成长图，或将单张图片切分为九宫格/四宫格下载", category: "image", icon: "table", keywords: ["拼图", "长图拼接", "九宫格", "切图", "stitch", "grid"], load: () => import("./image/image-stitch.js") },
+  { id: "curl-to-code", name: "cURL 解析与转代码", description: "将 curl 命令转换为 fetch、Axios、Python requests 或 Go HTTP 代码", category: "network", icon: "terminal", keywords: ["curl 转代码", "curl 解析", "fetch", "axios", "python requests", "go http"], load: () => import("./network/curl-to-code.js") },
+  { id: "har-viewer", name: "HAR 抓包文件分析", description: "在本地解析浏览器导出的 .har 文件，查看请求瀑布、慢接口并脱敏导出", category: "network", icon: "headers", keywords: ["har", "抓包", "瀑布图", "network", "devtools", "脱敏"], load: () => import("./network/har-viewer.js") },
+  { id: "hex-viewer", name: "二进制 / Hex 文件查看器", description: "查看任意本地文件的 Offset / Hex / ASCII 三栏视图并识别文件魔数", category: "devtool", icon: "hex", keywords: ["hex viewer", "十六进制", "二进制查看", "magic bytes", "魔数", "hexdump"], load: () => import("./devtool/hex-viewer.js") },
+  { id: "snowflake-parser", name: "Snowflake 雪花 ID 解析", description: "反解 64 位雪花 ID 的时间、机房、机器号与序列号，支持时间区间反推", category: "devtool", icon: "timestamp", keywords: ["snowflake", "雪花id", "分布式id", "twitter", "discord", "反解"], load: () => import("./devtool/snowflake-parser.js") },
+  { id: "subtitle-tools", name: "字幕转换与时间轴偏移", description: "SRT / WebVTT / LRC 字幕互转、全局时间轴平移、双语拆分与纯文本提取", category: "media", icon: "file", keywords: ["字幕", "srt", "vtt", "lrc", "时间轴", "调轴", "双语字幕"], load: () => import("./media/subtitle-tools.js") },
+  { id: "audio-trimmer", name: "本地音频波形裁剪", description: "可视化音频波形、选区裁剪与淡入淡出，在浏览器本地导出无损 WAV", category: "media", icon: "audio", keywords: ["音频裁剪", "剪辑", "波形", "wav", "淡入淡出", "audio trim"], load: () => import("./media/audio-trimmer.js") },
+  { id: "bitwise-calculator", name: "位运算可视化计算器", description: "交互式 8/16/32/64 位比特拨片，实时演示位运算、移位与补码转换", category: "math", icon: "binary", keywords: ["位运算", "二进制", "bitwise", "补码", "移位", "and", "xor"], load: () => import("./math/bitwise-calculator.js") },
+  { id: "code-snapshot", name: "代码截图美化器", description: "将代码渲染为带渐变背景、窗口边框与语法高亮的高清 PNG 分享图", category: "generator", icon: "camera", keywords: ["代码截图", "碳图", "carbon", "ray.so", "代码分享图", "snapshot"], load: () => import("./generator/code-snapshot.js") },
+  { id: "mcp-config", name: "MCP 配置生成与互转", description: "可视化构建、校验与互转 Claude Desktop、Cursor、VS Code 与 Codex MCP 配置", category: "ai", icon: "plug", keywords: ["mcp", "mcp.json", "claude desktop", "cursor", "vscode", "codex", "agent"], load: () => import("./ai/mcp-config.js") },
+  { id: "structured-output-schema", name: "Structured Outputs Schema 转换", description: "将 JSON Schema 转为 OpenAI、Anthropic 或 Gemini 严格结构化输出格式", category: "ai", icon: "schema", keywords: ["structured outputs", "json schema", "strict", "openai", "anthropic", "gemini"], load: () => import("./ai/structured-output-schema.js") },
 ]
 
 const searchAliases = {
@@ -442,7 +457,22 @@ const RELATED = {
   md5: ['sha', 'file-hash', 'hmac', 'crc-calculator'],
   sha: ['md5', 'file-hash', 'hmac', 'crc-calculator'],
   hmac: ['sha', 'md5', 'jwt-sign', 'totp'],
-  'file-hash': ['sha', 'md5', 'crc-calculator', 'data-url']
+  'file-hash': ['sha', 'md5', 'crc-calculator', 'data-url'],
+  'image-resize': ['image-crop', 'image-lossless-compress', 'image-compress', 'image-editor', 'image-stitch'],
+  'image-lossless-compress': ['image-compress', 'exif', 'image-resize', 'image-diff', 'svg-compress'],
+  'image-crop': ['image-resize', 'image-editor', 'image-stitch', 'image-lossless-compress', 'favicon-generator'],
+  'image-diff': ['image-lossless-compress', 'image-compress', 'image-resize', 'image-crop', 'text-diff'],
+  'image-stitch': ['image-crop', 'image-resize', 'image-editor', 'image-compress'],
+  'curl-to-code': ['curl-generator', 'har-viewer', 'header-parse', 'url-parser', 'query-string'],
+  'har-viewer': ['curl-to-code', 'header-parse', 'cookie-viewer', 'curl-generator', 'http-status'],
+  'hex-viewer': ['hex', 'file-hash', 'data-url', 'crc-calculator', 'bitwise-calculator'],
+  'snowflake-parser': ['timestamp', 'uuid-converter', 'ulid', 'objectid', 'bitwise-calculator'],
+  'subtitle-tools': ['video-player', 'audio-player', 'audio-trimmer', 'text-replace', 'line-endings'],
+  'audio-trimmer': ['audio-player', 'audio-info', 'subtitle-tools', 'video-player'],
+  'bitwise-calculator': ['radix', 'ieee754', 'big-number', 'hex-viewer', 'chmod-calculator'],
+  'code-snapshot': ['gradient-gen', 'shadow-gen', 'placeholder-img', 'image-crop', 'image-lossless-compress'],
+  'mcp-config': ['tool-schema', 'structured-output-schema', 'json-yaml', 'toml-json', 'codex-credential-converter'],
+  'structured-output-schema': ['json-schema', 'json-schema-validator', 'tool-schema', 'mcp-config', 'llm-json-repair']
 }
 
 const keywordSetOf = tool => new Set([...(tool.keywords || []), ...(searchAliases[tool.id] || [])].map(value => value.toLowerCase()))

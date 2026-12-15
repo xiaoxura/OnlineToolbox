@@ -62,8 +62,8 @@ MD5 哈希 · SHA 哈希 · AES 加解密 · DES 加解密 · 文件哈希计算
 ### 文本工具（23 个）
 字符统计 · 文本对比 · 大小写转换 · 文本去重 · 文本排序 · 正则表达式测试 · 文本替换 · 转义工具 · Markdown 预览 · 文本集合运算 · 文本加密 · Slug 生成器 · 换行符转换 · 文本自动换行 · Markdown 表格生成 · 词频统计 · 文本提取器 · 隐藏字符检测 · 文本脱敏 · 列表工具 · UTF-8 字节截断 · 简繁转换 · 中文转拼音
 
-### 生成器（15 个）
-UUID 生成 · 随机密码生成 · 随机数生成 · Lorem ipsum 生成 · 二维码生成 · 占位图生成 · CSS 渐变生成器 · CSS 阴影生成器 · 调色板生成 · ULID 生成 · UUID 生成与解析 · 条形码生成 · WiFi 二维码 · Cubic Bezier 缓动编辑器 · CSS clamp() 字号生成
+### 生成器（16 个）
+UUID 生成 · 随机密码生成 · 随机数生成 · Lorem ipsum 生成 · 二维码生成 · 占位图生成 · CSS 渐变生成器 · CSS 阴影生成器 · 调色板生成 · ULID 生成 · UUID 生成与解析 · 条形码生成 · WiFi 二维码 · Cubic Bezier 缓动编辑器 · CSS clamp() 字号生成 · 代码截图美化器
 
 ### 转换器（37 个）
 时间戳转换 · 进制转换 · 颜色转换 · 单位转换 · JSON ↔ YAML 转换 · CPA ↔ Sub2API 凭证转换 · TOML ↔ JSON 转换 · JSON ↔ XML 转换 · JSON 转 CSV · CSV 转 JSON · JSONPath 查询 · Markdown 转 HTML · HTML 转 JSX · CSS 转 JS 对象 · JSON 对比 · 时区转换 · 日期计算器 · JSON 转 TypeScript · 中文大写金额 · 正则表达式可视化 · HTML 转 Markdown · Markdown 目录生成 · CSV 工具箱 · JSON 转代码 · JSON 扁平化 · JSON 键排序 · MongoDB ObjectId · 数字转英文 · 农历 ↔ 公历 · IEEE 754 浮点数 · JSONL ↔ JSON 转换 · JSON Pointer 查询 · JSON Patch 生成 · 时间长度转换 · 数字格式化 · SQL ↔ JSON / CSV · CSV / JSON 表格查看器
@@ -71,23 +71,23 @@ UUID 生成 · 随机密码生成 · 随机数生成 · Lorem ipsum 生成 · �
 ### 格式化（8 个）
 JSON 格式化 · CSS 格式化 · HTML 格式化 · SQL 格式化 · XML 格式化 · JavaScript / TypeScript 格式化 · YAML 格式化与校验 · TOML 格式化与校验
 
-### 开发者（32 个）
-Cron 表达式解析 · HTTP 状态码查询 · User-Agent 解析 · 正则表达式速查表 · CSS 单位转换 · JSON Schema 生成 · Mock 数据生成 · Git 命令速查 · Linux 命令速查 · 身份证号校验 · 银行卡号校验 · 统一社会信用代码校验 · chmod 权限计算器 · SQL IN 参数生成 · 格式校验工具 · WCAG 颜色对比度 · SemVer 版本比较 · MIME 类型查询 · .env ↔ JSON · .properties ↔ JSON · 数据库连接串 · htpasswd 生成器 · IBAN 校验 · Docker Run ↔ Compose · .gitignore 生成器 · Cron 表达式构建器 · CSP 生成器 · XPath 测试器 · Nginx 配置生成器 · crontab ↔ systemd 定时器 · JSON Schema 校验 · Open Graph 标签生成
+### 开发者（34 个）
+Cron 表达式解析 · HTTP 状态码查询 · User-Agent 解析 · 正则表达式速查表 · CSS 单位转换 · JSON Schema 生成 · Mock 数据生成 · Git 命令速查 · Linux 命令速查 · 身份证号校验 · 银行卡号校验 · 统一社会信用代码校验 · chmod 权限计算器 · SQL IN 参数生成 · 格式校验工具 · WCAG 颜色对比度 · SemVer 版本比较 · MIME 类型查询 · .env ↔ JSON · .properties ↔ JSON · 数据库连接串 · htpasswd 生成器 · IBAN 校验 · Docker Run ↔ Compose · .gitignore 生成器 · Cron 表达式构建器 · CSP 生成器 · XPath 测试器 · Nginx 配置生成器 · crontab ↔ systemd 定时器 · JSON Schema 校验 · Open Graph 标签生成 · 二进制 / Hex 文件查看器 · Snowflake 雪花 ID 解析
 
-### 图片工具（9 个）
-图片压缩与格式转换 · 图片转 Base64 · SVG 压缩 · Favicon 生成 · 图片 EXIF · 二维码识别 · 图片裁剪、旋转与水印 · 图片取色与主色调 · SVG 转 PNG / JSX / Data URI
+### 图片工具（14 个）
+图片压缩与格式转换 · 图片转 Base64 · SVG 压缩 · Favicon 生成 · 图片 EXIF · 二维码识别 · 图片裁剪、旋转与水印 · 图片取色与主色调 · SVG 转 PNG / JSX / Data URI · 图片尺寸调整与像素缩放 · 图片无损压缩与瘦身 · 图片可视化裁剪 · 图片对比与像素差异 · 图片拼接与九宫格切图
 
-### 音视频（3 个）
-音频播放器 · 视频播放器 · 音频信息识别
+### 音视频（5 个）
+音频播放器 · 视频播放器 · 音频信息识别 · 字幕转换与时间轴偏移 · 本地音频波形裁剪
 
-### 网络工具（12 个）
-IP 地址信息 · 端口说明查询 · URL 解析器 · HTTP Headers 解析 · IPv4/CIDR 计算器 · IPv6 地址解析 · CURL 命令生成器 · URL 参数编辑器 · Cookie / Set-Cookie 解析 · Query String 转换 · URL 去毒化 · UTM 链接构建器
+### 网络工具（14 个）
+IP 地址信息 · 端口说明查询 · URL 解析器 · HTTP Headers 解析 · IPv4/CIDR 计算器 · IPv6 地址解析 · CURL 命令生成器 · URL 参数编辑器 · Cookie / Set-Cookie 解析 · Query String 转换 · URL 去毒化 · UTM 链接构建器 · cURL 解析与转代码 · HAR 抓包文件分析
 
-### 数学计算（4 个）
-科学计算器 · 大数计算器 · 百分比计算器 · 统计计算器
+### 数学计算（5 个）
+科学计算器 · 大数计算器 · 百分比计算器 · 统计计算器 · 位运算可视化计算器
 
-### AI 工具（14 个）
-Token 计数器 · 大模型成本估算 · 大模型对照表 · Prompt 模板填充 · 对话消息组装器 · 对话格式互转 · Function Schema 生成 · LLM 输出 JSON 修复 · 文本分块器 · 向量相似度计算 · Embedding 维度与成本 · 上下文窗口可视化 · SSE 流式响应解析 · System Prompt 安全检查
+### AI 工具（16 个）
+Token 计数器 · 大模型成本估算 · 大模型对照表 · Prompt 模板填充 · 对话消息组装器 · 对话格式互转 · Function Schema 生成 · LLM 输出 JSON 修复 · 文本分块器 · 向量相似度计算 · Embedding 维度与成本 · 上下文窗口可视化 · SSE 流式响应解析 · System Prompt 安全检查 · MCP 配置生成与互转 · Structured Outputs Schema 转换
 <!-- TOOLS:END -->
 
 > 这一组全部离线运行：不会向任何模型服务发起请求，也不保存 API Key。Token 计数与按 token 分块使用 `gpt-tokenizer` 的真实 BPE 词表，词表作为静态资源按需下载（`o200k_base` 约 1.0 MB gzip、`cl100k_base` 约 440 KB gzip），只在首次使用时加载。模型价格与上下文窗口为官方标价的参考值（读取于 2026-09-15），厂商调价后可在成本估算器中手动修改单价。

@@ -1,0 +1,158 @@
+.bitwise-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.bitwise-inputs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 230px) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.bitwise-inputs-grid .select {
+  width: 100%;
+  max-width: none;
+}
+
+.bitwise-nibbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.bitwise-nibble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.bitwise-nibble-range {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  padding: 0 2px;
+}
+
+.bitwise-nibble-bits {
+  display: grid;
+  grid-template-columns: repeat(4, 30px);
+  gap: 4px;
+}
+
+.bitwise-bit-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.bitwise-bit-index {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.bitwise-bit-btn,
+.bitwise-bit-readout {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.bitwise-bit-btn {
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
+}
+
+.bitwise-bit-btn:hover {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+}
+
+.bitwise-bit-btn:active {
+  transform: translateY(1px);
+}
+
+.bitwise-bit-btn.is-one,
+.bitwise-bit-readout.is-one {
+  color: var(--color-on-action);
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+.bitwise-bit-readout.is-changed {
+  box-shadow: 0 0 0 2px var(--color-primary-border);
+}
+
+.bitwise-grid-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.bitwise-expr-banner {
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.bitwise-base-label {
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.bitwise-base-value {
+  font-family: var(--font-mono);
+  user-select: all;
+}
+
+@media (max-width: 820px) {
+  .bitwise-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .bitwise-nibble-bits {
+    grid-template-columns: repeat(4, 26px);
+  }
+
+  .bitwise-bit-btn,
+  .bitwise-bit-readout {
+    width: 26px;
+    height: 26px;
+    font-size: var(--font-size-xs);
+  }
+}

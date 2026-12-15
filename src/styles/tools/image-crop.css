@@ -1,0 +1,168 @@
+/* --- 图片可视化裁剪 --- */
+.image-crop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.image-crop-stage-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: var(--space-md);
+  overflow: hidden;
+  background:
+    linear-gradient(45deg, var(--color-bg-secondary) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-bg-secondary) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-bg-secondary) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-bg-secondary) 75%);
+  background-color: var(--color-surface);
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  background-size: 16px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.image-crop-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: var(--shadow-sm);
+  user-select: none;
+}
+
+.image-crop-frame.hidden {
+  display: none;
+}
+
+.image-crop-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(56vh, 460px);
+}
+
+.image-crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--color-inverse-bg) 52%, transparent);
+  cursor: move;
+  touch-action: none;
+}
+
+.image-crop-box::before,
+.image-crop-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.image-crop-box::before {
+  background:
+    linear-gradient(to right, transparent 33.2%, color-mix(in srgb, var(--color-surface) 55%, transparent) 33.3%, transparent 33.7%, transparent 66.5%, color-mix(in srgb, var(--color-surface) 55%, transparent) 66.6%, transparent 67%);
+}
+
+.image-crop-box::after {
+  background:
+    linear-gradient(to bottom, transparent 33.2%, color-mix(in srgb, var(--color-surface) 55%, transparent) 33.3%, transparent 33.7%, transparent 66.5%, color-mix(in srgb, var(--color-surface) 55%, transparent) 66.6%, transparent 67%);
+}
+
+.image-crop-handle {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: 3px;
+  box-shadow: var(--shadow-sm);
+  touch-action: none;
+}
+
+.image-crop-handle-nw {
+  top: -7px;
+  left: -7px;
+  cursor: nwse-resize;
+}
+
+.image-crop-handle-ne {
+  top: -7px;
+  right: -7px;
+  cursor: nesw-resize;
+}
+
+.image-crop-handle-sw {
+  bottom: -7px;
+  left: -7px;
+  cursor: nesw-resize;
+}
+
+.image-crop-handle-se {
+  bottom: -7px;
+  right: -7px;
+  cursor: nwse-resize;
+}
+
+.image-crop-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: var(--space-sm);
+  background:
+    linear-gradient(45deg, var(--color-bg-secondary) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--color-bg-secondary) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--color-bg-secondary) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--color-bg-secondary) 75%);
+  background-color: var(--color-surface);
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  background-size: 16px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.image-crop-preview-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  width: auto;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.image-crop-coords {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+@media (max-width: 960px) {
+  .image-crop-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .image-crop-stage-wrap {
+    min-height: 200px;
+    padding: var(--space-sm);
+  }
+}

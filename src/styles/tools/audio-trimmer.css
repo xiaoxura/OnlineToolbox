@@ -1,0 +1,103 @@
+.audio-trim-drop-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+.audio-trim-sample-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 190px;
+}
+
+.audio-trim-sample-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.audio-trim-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.audio-trim-canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.audio-trim-ruler {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: var(--color-section-header);
+  border-top: 1px solid var(--color-border);
+}
+
+.audio-trim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.audio-trim-slider-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 12px 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.audio-trim-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.audio-trim-num-input {
+  width: 104px;
+  height: var(--control-height-sm);
+}
+
+.audio-trim-player {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.audio-trim-empty-hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+  .audio-trim-drop-row,
+  .audio-trim-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .audio-trim-canvas {
+    height: 140px;
+  }
+}
