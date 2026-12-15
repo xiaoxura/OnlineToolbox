@@ -84,7 +84,7 @@ const CATEGORIES = [
       { command: 'git log --oneline', desc: '简洁格式查看提交历史', example: 'git log --oneline' },
       { command: 'git log --graph', desc: '图形化查看分支合并历史', example: 'git log --oneline --graph --all' },
       { command: 'git log --author=<name>', desc: '按作者过滤提交', example: 'git log --author="zhangsan"' },
-      { command: 'git log --since=<date>', desc: '查看指定日期后的提交', example: 'git log --since="2024-01-01"' },
+      { command: 'git log --since=<date>', desc: '查看指定日期后的提交', example: 'git log --since="2026-01-01"' },
       { command: 'git log -p', desc: '查看提交历史及每次提交的差异', example: 'git log -p -5' },
       { command: 'git log --stat', desc: '查看每次提交的文件变更统计', example: 'git log --stat' },
       { command: 'git diff', desc: '查看未暂存的修改', example: 'git diff' },
@@ -123,6 +123,7 @@ const CATEGORIES = [
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const searchInput = createElement('input', {
       className: 'input',
       type: 'text',

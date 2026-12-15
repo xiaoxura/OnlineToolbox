@@ -1,5 +1,5 @@
 import "../../styles/tools/calculator.css"
-import { createElement, createSection } from '../../utils/dom.js'
+import { createCopyButton, createElement, createSection } from '../../utils/dom.js'
 import { evaluateExpression } from './expression.js'
 
 export default {
@@ -263,7 +263,9 @@ export default {
     })
 
     // --- Layout ---
-    const calcSection = createSection('计算器', createElement('div', { className: 'calculator-layout' }, [display, gridEl]))
+    const copyResultBtn = createCopyButton(() => resultEl.textContent)
+    const angleNote = createElement('span', { className: 'badge', textContent: '弧度 RAD', title: '三角函数 sin / cos / tan 使用弧度制' })
+    const calcSection = createSection('计算器', createElement('div', { className: 'calculator-layout' }, [display, gridEl]), [angleNote, copyResultBtn])
     const historySection = createSection('计算历史', historyEl, [clearHistoryBtn])
     calcSection.classList.add('calculator-section')
     historySection.classList.add('calculator-section')

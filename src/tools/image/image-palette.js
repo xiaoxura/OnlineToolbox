@@ -1,5 +1,6 @@
+import '../../styles/tools/drop-area.css'
 import '../../styles/tools/image-palette.css'
-import { createElement, createSection } from '../../utils/dom.js'
+import { createDropLabel, createElement, createSection } from '../../utils/dom.js'
 import { copyToClipboard } from '../../utils/clipboard.js'
 
 // Median-cut palette extraction. Pixels are grouped into 5-bit RGB buckets
@@ -322,15 +323,15 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 图片仅在当前浏览器中分析，不会上传到服务器。'
+        textContent: '图片仅在当前浏览器中分析，不会上传到服务器。'
       }),
       createSection(
         '选择图片',
         createElement('div', { className: 'tool-stack' }, [
-          createElement('div', { className: 'form-group' }, [
-            createElement('label', { className: 'label', for: 'ip-file', textContent: '图片文件' }),
-            fileInput
-          ]),
+          createDropLabel(fileInput, {
+            title: '选择或拖入一张图片',
+            hint: '支持 PNG / JPEG / WebP，自动提取主色调色板'
+          }),
           previewWrap
         ])
       ),

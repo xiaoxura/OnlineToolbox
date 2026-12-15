@@ -21,7 +21,7 @@ export default {
       max: '8'
     })
 
-    const configRow = createElement('div', { className: 'option-row' }, [
+    const configRow = createElement('div', { className: 'option-row tool-wide' }, [
       rootLabel, rootInput, indentLabel, indentInput
     ])
 
@@ -94,6 +94,7 @@ export default {
 
     const sampleBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       textContent: '示例数据',
       onClick: () => {
         jsonTextarea.value = JSON.stringify({
@@ -107,6 +108,18 @@ export default {
             }
           }
         }, null, 2)
+        jsonToXmlBtn.click()
+      }
+    })
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        jsonTextarea.value = ''
+        xmlTextarea.value = ''
+        errorEl.textContent = ''
       }
     })
 
@@ -114,7 +127,8 @@ export default {
       jsonToXmlBtn,
       xmlToJsonBtn,
       swapBtn,
-      sampleBtn
+      sampleBtn,
+      clearBtn
     ])
 
     const copyJsonBtn = createCopyButton(() => jsonTextarea.value)

@@ -65,6 +65,7 @@ const CATEGORIES = [
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const searchInput = createElement('input', {
       className: 'input',
       type: 'text',

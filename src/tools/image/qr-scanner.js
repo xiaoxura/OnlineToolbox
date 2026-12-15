@@ -1,5 +1,6 @@
+import '../../styles/tools/drop-area.css'
 import '../../styles/tools/image-preview.css'
-import { createElement, createSection, createTableScroll, createCopyButton } from '../../utils/dom.js'
+import { createElement, createSection, createTableScroll, createCopyButton, createDropLabel } from '../../utils/dom.js'
 
 // QR code decoding with a progressive fallback: BarcodeDetector when the
 // browser provides it, otherwise the lazily imported jsQR decoder. The payload
@@ -465,13 +466,13 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 图片与识别结果只在当前浏览器中处理，不会上传到服务器。'
+        textContent: '图片与识别结果只在当前浏览器中处理，不会上传到服务器。'
       }),
-      createElement('div', { className: 'form-group' }, [
-        createElement('label', { className: 'label', textContent: '选择二维码图片（也可直接粘贴图片）' }),
-        fileInput
-      ]),
-      createElement('div', { className: 'form-hint', textContent: '支持 PNG、JPG、WebP 等常见图片格式；图片越清晰，识别成功率越高。' }),
+      createSection('选择二维码图片', createDropLabel(fileInput, {
+        title: '选择、拖入或直接粘贴二维码图片',
+        hint: '支持 PNG、JPG、WebP 等常见图片格式；图片越清晰，识别成功率越高。',
+        onFile: selectFile
+      })),
       createSection('图片预览', createElement('div', { className: 'img-preview-wrap' }, [placeholder, preview])),
       createElement('div', { className: 'btn-group' }, [recognizeButton, clearButton]),
       status,

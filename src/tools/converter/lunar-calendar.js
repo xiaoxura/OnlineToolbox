@@ -270,8 +270,14 @@ function buildResult({ solar, lunarYear, lunarMonth, lunarDay, isLeapMonth }) {
 
 // --- UI --------------------------------------------------------------------
 
-const SAMPLE_SOLAR = '2024-02-10'
-const SAMPLE_LUNAR = { year: 2024, month: 1, day: 1, isLeap: false }
+const SAMPLE_SOLAR = '2026-02-17'
+const SAMPLE_LUNAR = { year: 2026, month: 1, day: 1, isLeap: false }
+const SOLAR_SAMPLES = ['2026-02-17', '2026-06-19', '2026-09-25']
+const LUNAR_SAMPLES = [
+  { year: 2026, month: 1, day: 1, isLeap: false },
+  { year: 2026, month: 5, day: 5, isLeap: false },
+  { year: 2026, month: 8, day: 15, isLeap: false }
+]
 
 function yearOptions() {
   const options = []
@@ -436,20 +442,24 @@ export default {
       return result
     }
 
+    let sampleIdx = 0
     const sampleBtn = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
       textContent: '示例数据',
       onClick: () => {
+        sampleIdx = (sampleIdx + 1) % SOLAR_SAMPLES.length
         if (isSolarMode()) {
-          dateInput.value = SAMPLE_SOLAR
+          dateInput.value = SOLAR_SAMPLES[sampleIdx]
         } else {
-          yearSelect.value = String(SAMPLE_LUNAR.year)
-          monthSelect.value = String(SAMPLE_LUNAR.month)
+          const sample = LUNAR_SAMPLES[sampleIdx]
+          yearSelect.value = String(sample.year)
+          monthSelect.value = String(sample.month)
           refreshLeapAvailability()
           refreshDayOptions()
-          leapCheckbox.checked = SAMPLE_LUNAR.isLeap
+          leapCheckbox.checked = sample.isLeap
           refreshDayOptions()
+          daySelect.value = String(sample.day)
         }
         run()
       }

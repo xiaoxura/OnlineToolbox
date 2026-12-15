@@ -7,11 +7,11 @@ import { downloadText } from '../../utils/download.js'
 // check-digit maths below stay dependency-free so they are unit-testable.
 
 export const BARCODE_TYPES = [
-  { id: 'code128', name: 'Code 128', hint: '任意可打印 ASCII 字符，1-80 位', sample: 'OnlineToolbox-2024' },
-  { id: 'ean13', name: 'EAN-13', hint: '12 位数字（自动补校验位）或 13 位完整码', sample: '690123456789' },
-  { id: 'upca', name: 'UPC-A', hint: '11 位数字（自动补校验位）或 12 位完整码', sample: '03600029145' },
-  { id: 'code39', name: 'Code 39', hint: '数字、大写字母以及 - . 空格 $ / + %', sample: 'TOOLBOX-39' },
-  { id: 'interleaved2of5', name: 'Interleaved 2 of 5', hint: '偶数个数字，1-64 位', sample: '1234567890' }
+  { id: 'code128', name: 'Code 128', hint: '任意可打印 ASCII 字符，1-80 位', sample: 'OnlineToolbox-2026', samples: ['OnlineToolbox-2026', 'INV-2026-00842', 'SKU-A9X-2026'] },
+  { id: 'ean13', name: 'EAN-13', hint: '12 位数字（自动补校验位）或 13 位完整码', sample: '690123456789', samples: ['690123456789', '692015247011', '978711154493'] },
+  { id: 'upca', name: 'UPC-A', hint: '11 位数字（自动补校验位）或 12 位完整码', sample: '03600029145', samples: ['03600029145', '04210000526'] },
+  { id: 'code39', name: 'Code 39', hint: '数字、大写字母以及 - . 空格 $ / + %', sample: 'TOOLBOX-39', samples: ['TOOLBOX-39', 'ORDER-2026', 'BATCH-01A'] },
+  { id: 'interleaved2of5', name: 'Interleaved 2 of 5', hint: '偶数个数字，1-64 位', sample: '1234567890', samples: ['1234567890', '202612150012'] }
 ]
 
 const MAX_LENGTHS = {
@@ -162,13 +162,19 @@ export default {
       onClick: downloadSvg
     })
 
+    let sampleIndex = 0
     const sampleBtn = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
       textContent: '示例数据',
       onClick: () => {
         const definition = BARCODE_TYPES.find(item => item.id === typeSelect.value) || BARCODE_TYPES[0]
-        textInput.value = definition.sample
+        const list = definition.samples || [definition.sample]
+        sampleIndex = (sampleIndex + 1) % list.length
+        const nextVal = list[sampleIndex] === textInput.value && list.length > 1
+          ? list[(sampleIndex + 1) % list.length]
+          : list[sampleIndex]
+        textInput.value = nextVal
         run()
       }
     })

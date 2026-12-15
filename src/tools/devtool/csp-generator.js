@@ -97,6 +97,7 @@ const PRESETS = {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     // 当前配置：指令 → 来源列表；以及无取值指令的开关集合
     const sourceState = new Map()
     const flagState = new Set()

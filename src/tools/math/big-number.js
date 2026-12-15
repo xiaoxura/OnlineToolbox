@@ -72,8 +72,19 @@ export default {
       ])
     ])
 
+    const baseSampleBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        fromBaseSelect.value = '10'
+        baseInput.value = '90071992547409931234567890'
+        convertBase()
+      }
+    })
+
     const baseContent = createElement('div', {}, [baseInputRow, baseErrorEl, baseResultsEl])
-    const baseSection = createSection('进制转换', baseContent)
+    const baseSection = createSection('进制转换', baseContent, [baseSampleBtn])
     basePanel.appendChild(baseSection)
 
     // ==================== Tab 2: Big Number Arithmetic ====================

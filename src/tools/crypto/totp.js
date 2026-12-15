@@ -127,13 +127,22 @@ export default {
       type: 'submit',
       textContent: '获取验证码'
     })
+    const sampleButton = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        secretInput.value = 'JBSWY3DPEHPK3PXP'
+        generateCode()
+      }
+    })
     const form = createElement('form', { className: 'tool-stack' }, [
       createElement('div', { className: 'form-group' }, [
         createElement('label', { className: 'label', htmlFor: secretInput.id, textContent: 'Base32 密钥' }),
         secretInput,
         errorText
       ]),
-      getCodeButton
+      createElement('div', { className: 'btn-group' }, [getCodeButton, sampleButton])
     ])
 
     const codeValue = createElement('div', {

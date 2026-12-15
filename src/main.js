@@ -503,7 +503,7 @@ async function renderToolPage(toolId) {
     if (requestId !== renderRequestId) return
     body.innerHTML = ''
     toolLifecycle.set(implementation.render(body))
-    applyTwoColumnLayout(body)
+    applyTwoColumnLayout(body, { toolId: tool.id })
     enhanceFormAccessibility(body)
     enhanceResultSections(body, { toolName: tool.id })
     draftCleanup = setupDraftPersistence(body, tool.id)

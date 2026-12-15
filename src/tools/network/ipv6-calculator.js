@@ -179,6 +179,7 @@ export function calculateIPv6(input) {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const input = createElement('input', {
       className: 'input',
       type: 'text',

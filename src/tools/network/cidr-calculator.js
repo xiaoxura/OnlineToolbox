@@ -26,6 +26,7 @@ export function calculateCidr(value) {
 export default {
 
   render(container) {
+    container.classList.add('tool-wide')
     const input = createElement('input', { className: 'input', value: '192.168.1.10/24', placeholder: '例如 192.168.1.10/24' })
     const error = createElement('div', { className: 'error-text' })
     const result = createElement('div')

@@ -1,26 +1,60 @@
 import "../../styles/tools/gradient-palette.css"
 import { createElement, createSection, createSegmentedGroup, createCopyButton } from '../../utils/dom.js'
 
+const PRESETS = [
+  { name: '极光', angle: 135, stops: [{ color: '#6366f1', position: 0 }, { color: '#06b6d4', position: 100 }] },
+  { name: '日落', angle: 120, stops: [{ color: '#f97316', position: 0 }, { color: '#ec4899', position: 100 }] },
+  { name: '深海', angle: 135, stops: [{ color: '#0f172a', position: 0 }, { color: '#1d4ed8', position: 55 }, { color: '#38bdf8', position: 100 }] },
+  { name: '薄荷', angle: 90, stops: [{ color: '#10b981', position: 0 }, { color: '#34d399', position: 50 }, { color: '#06b6d4', position: 100 }] },
+  { name: '紫霞', angle: 135, stops: [{ color: '#8b5cf6', position: 0 }, { color: '#ec4899', position: 50 }, { color: '#f59e0b', position: 100 }] }
+]
+
 export default {
   render(container) {
     let currentMode = 'linear'
-    let colorStops = [
-      { color: '#ff0000', position: 0 },
-      { color: '#0000ff', position: 100 }
-    ]
+    let colorStops = PRESETS[0].stops.map(s => ({ ...s }))
 
     const angleInput = createElement('input', {
       className: 'input',
       type: 'number',
       id: 'gg-angle',
-      value: '90',
+      value: '135',
       min: '0',
       max: '360',
-      onInput: updatePreview
+      onInput: () => {
+        angleRange.value = String(Math.max(0, Math.min(360, parseInt(angleInput.value, 10) || 0)))
+        updatePreview()
+      }
     })
+    const angleRange = createElement('input', {
+      className: 'range-input',
+      type: 'range',
+      min: '0',
+      max: '360',
+      value: '135',
+      'aria-label': '渐变角度滑块',
+      onInput: () => {
+        angleInput.value = angleRange.value
+        updatePreview()
+      }
+    })
+    const quickAngles = createElement('div', { className: 'btn-group' }, [
+      ['↑ 0°', 0], ['↗ 45°', 45], ['→ 90°', 90], ['↘ 135°', 135], ['↓ 180°', 180]
+    ].map(([label, deg]) => createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: label,
+      onClick: () => {
+        angleInput.value = String(deg)
+        angleRange.value = String(deg)
+        updatePreview()
+      }
+    })))
     const angleGroup = createElement('div', { className: 'form-group gradient-angle' }, [
       createElement('label', { className: 'label', for: 'gg-angle' }, ['角度 (0-360)']),
-      angleInput
+      angleInput,
+      angleRange,
+      quickAngles
     ])
 
     const shapeSelect = createElement('select', { className: 'select', id: 'gg-shape', onChange: updatePreview }, [
@@ -151,8 +185,23 @@ export default {
     })
 
     const angleRow = createElement('div', { className: 'form-row' }, [linearOptions, radialOptions])
+    const presetRow = createElement('div', { className: 'btn-group' }, PRESETS.map(preset =>
+      createElement('button', {
+        className: 'btn btn-secondary btn-sm',
+        type: 'button',
+        textContent: preset.name,
+        onClick: () => {
+          colorStops = preset.stops.map(s => ({ ...s }))
+          angleInput.value = String(preset.angle)
+          angleRange.value = String(preset.angle)
+          renderStops()
+          updatePreview()
+        }
+      })
+    ))
 
     container.appendChild(tabGroup)
+    container.appendChild(createSection('精选预设', presetRow))
     container.appendChild(angleRow)
     container.appendChild(stopsContainer)
     container.appendChild(addStopBtn)

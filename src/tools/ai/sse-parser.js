@@ -284,7 +284,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 SSE 内容只在本地解析，不会上传到服务器。'
+        textContent: 'SSE 内容只在本地解析，不会上传到服务器。'
       }),
       createElement('div', { className: 'form-group' }, [
         createElement('label', { className: 'label', textContent: '消息格式' }),

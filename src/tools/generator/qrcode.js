@@ -92,15 +92,36 @@ export default {
 
     const generateBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       onClick: generate
     }, ['生成二维码'])
 
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      onClick: () => {
+        inputTextarea.value = 'https://tools.xiaoxura.com/'
+        generate()
+      }
+    }, ['示例数据'])
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      onClick: () => {
+        inputTextarea.value = ''
+        generate()
+        inputTextarea.focus()
+      }
+    }, ['清空'])
+
     const downloadBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       onClick: downloadPNG
     }, ['下载 PNG'])
 
-    const btnGroup = createElement('div', { className: 'btn-group' }, [generateBtn, downloadBtn])
+    const btnGroup = createElement('div', { className: 'btn-group' }, [generateBtn, sampleBtn, clearBtn, downloadBtn])
 
     container.appendChild(inputLabel)
     container.appendChild(inputTextarea)

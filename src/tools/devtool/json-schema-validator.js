@@ -307,7 +307,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 Schema 与数据只在本机浏览器中校验，不会上传到服务器。'
+        textContent: 'Schema 与数据只在本机浏览器中校验，不会上传到服务器。'
       }),
       createSection('JSON Schema', schemaInput),
       createSection('待校验数据', dataInput),

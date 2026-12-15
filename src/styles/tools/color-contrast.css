@@ -42,7 +42,10 @@
 }
 
 .contrast-result strong { font-family: var(--font-mono); font-size: 24px; }
-.contrast-result span { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.contrast-result > span { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.contrast-result .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: var(--font-size-xs); }
+.contrast-result .badge-success { color: var(--color-success, #047857); background: color-mix(in srgb, var(--color-success, #10b981) 14%, transparent); }
+.contrast-result .badge-error { color: var(--color-error, #b91c1c); background: color-mix(in srgb, var(--color-error, #ef4444) 14%, transparent); }
 
 @media (max-width: 720px) {
   .color-contrast-grid { grid-template-columns: 1fr; }

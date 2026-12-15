@@ -154,19 +154,19 @@ describe('generator / placeholder-img', () => {
 describe('generator / gradient-gen', () => {
   it('emits linear gradient css by default', async () => {
     const container = await mountTool('gradient-gen')
-    expect(outputValue(container)).toBe('background: linear-gradient(90deg, #ff0000 0%, #0000ff 100%);')
+    expect(outputValue(container)).toBe('background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);')
   })
 
   it('emits radial gradient css after switching mode', async () => {
     const container = await mountTool('gradient-gen')
     clickText(container, '径向渐变')
-    expect(outputValue(container)).toBe('background: radial-gradient(ellipse, #ff0000 0%, #0000ff 100%);')
+    expect(outputValue(container)).toBe('background: radial-gradient(ellipse, #6366f1 0%, #06b6d4 100%);')
   })
 
   it('reflects a changed angle', async () => {
     const container = await mountTool('gradient-gen')
     setValue(container.querySelector('#gg-angle'), '45')
-    expect(outputValue(container)).toBe('background: linear-gradient(45deg, #ff0000 0%, #0000ff 100%);')
+    expect(outputValue(container)).toBe('background: linear-gradient(45deg, #6366f1 0%, #06b6d4 100%);')
   })
 })
 
@@ -356,7 +356,7 @@ describe('generator / extra behaviour probes', () => {
   it('gradient: adding a stop includes it and sorted order', async () => {
     const container = await mountTool('gradient-gen')
     clickText(container, '+ 添加色标')
-    expect(outputValue(container)).toBe('background: linear-gradient(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%);')
+    expect(outputValue(container)).toBe('background: linear-gradient(135deg, #6366f1 0%, #00ff00 50%, #06b6d4 100%);')
   })
 
   it('qrcode: honours the selected size', async () => {

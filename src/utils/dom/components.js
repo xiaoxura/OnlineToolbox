@@ -62,3 +62,37 @@ export function createTableScroll(table, label = '可滚动的数据表格') {
   wrapper.appendChild(table)
   return wrapper
 }
+
+export function createDropLabel(fileInput, { title = '选择或拖入本地文件', hint = '文件只在当前浏览器中处理，不会上传', onFile } = {}) {
+  const titleEl = createElement('strong', { textContent: title })
+  const hintEl = createElement('span', { className: 'drop-text', textContent: hint })
+  const label = createElement('label', { className: 'drop-area' }, [fileInput, titleEl, hintEl])
+
+  fileInput.addEventListener('change', () => {
+    const first = fileInput.files?.[0]
+    if (first) titleEl.textContent = first.name
+  })
+
+  label.addEventListener('dragover', event => {
+    event.preventDefault()
+    label.classList.add('dragover')
+  })
+  label.addEventListener('dragleave', () => label.classList.remove('dragover'))
+  label.addEventListener('drop', event => {
+    event.preventDefault()
+    label.classList.remove('dragover')
+    const dropped = event.dataTransfer?.files?.[0]
+    if (!dropped) return
+    titleEl.textContent = dropped.name
+    if (onFile) {
+      onFile(dropped)
+    } else if (typeof DataTransfer !== 'undefined') {
+      const dt = new DataTransfer()
+      dt.items.add(dropped)
+      fileInput.files = dt.files
+      fileInput.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  })
+
+  return label
+}

@@ -96,4 +96,15 @@ describe('core tool behavior', () => {
     expect(calculateTargetSize(400, 200, 1000, 1000)).toEqual({ width: 400, height: 200 })
   })
 
+  it('renders current local year (not 1970) in live timestamp display', async () => {
+    const { default: tool } = await import('../src/tools/converter/timestamp.js')
+    const container = document.createElement('main')
+    document.body.replaceChildren(container)
+    const dispose = tool.render(container)
+    const subLabel = container.querySelector('.sub-label')?.textContent || ''
+    expect(subLabel).toContain(String(new Date().getFullYear()))
+    expect(subLabel).not.toContain('1970')
+    dispose?.()
+  })
+
 })

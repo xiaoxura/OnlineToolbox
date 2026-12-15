@@ -349,7 +349,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 所有计算在本地完成，粘贴的文本不会上传到服务器。'
+        textContent: '所有计算在本地完成，粘贴的文本不会上传到服务器。'
       }),
       createElement('div', { className: 'form-row' }, [field('模型', modelSelect), field('存储精度', precisionSelect)]),
       createElement('div', { className: 'form-row' }, [field('输入 token 数', tokensInput), field('向量条数', vectorsInput)]),

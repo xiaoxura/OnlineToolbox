@@ -21,7 +21,46 @@ const resultIcons = {
 // Injected into every "output" tool-section after render. Purely additive and
 // idempotent — existing per-tool copy buttons are detected and left alone.
 
+// Map tool ids to sensible download file extensions instead of saving
+// everything as `.txt`.
+const DOWNLOAD_EXTENSIONS = {
+  json: 'json', 'json-sort': 'json', 'json-flatten': 'json', 'json-schema': 'json',
+  'json-pointer': 'json', 'json-patch': 'json', 'llm-json-repair': 'json',
+  'csv-json': 'json', 'tool-schema': 'json', 'message-convert': 'json',
+  'chat-builder': 'json', 'codex-credential-converter': 'json',
+  'json-lines': 'jsonl',
+  yaml: 'yaml', 'json-yaml': 'yaml', 'docker-compose-converter': 'yaml',
+  toml: 'toml', 'toml-json': 'toml',
+  xml: 'xml', 'json-xml': 'xml',
+  html: 'html', 'md-to-html': 'html', 'og-meta': 'html',
+  css: 'css', 'gradient-gen': 'css', 'shadow-gen': 'css', 'clamp-generator': 'css',
+  javascript: 'js', 'css-to-js': 'js',
+  'html-to-jsx': 'jsx',
+  'json-typescript': 'ts',
+  sql: 'sql', 'sql-in': 'sql', 'sql-json': 'sql',
+  'json-csv': 'csv', 'csv-toolbox': 'csv',
+  markdown: 'md', 'html-to-markdown': 'md', 'markdown-toc': 'md', 'markdown-table': 'md',
+  'svg-compress': 'svg', 'svg-converter': 'svg',
+  'nginx-config': 'conf',
+  'env-json': 'env',
+  'properties-json': 'properties',
+  'gitignore-generator': 'gitignore'
+}
+
+// Reference/lookup cheat sheets shouldn't get "send to another tool" or
+// "wrap/collapse" controls attached to their static tables.
+const REFERENCE_TOOLS = new Set([
+  'git-ref', 'linux-ref', 'regex-ref', 'http-status', 'port-check', 'mime-types', 'llm-models'
+])
+
+function downloadFilenameFor(toolName) {
+  const base = (toolName || 'result').replace(/\s+/g, '-').toLowerCase() || 'result'
+  const ext = DOWNLOAD_EXTENSIONS[base] || 'txt'
+  return `${base}.${ext}`
+}
+
 function resultContentOf(section) {
+  if (section.hasAttribute('data-no-toolbar') || section.dataset.toolbar === 'none') return null
   const textarea = section.querySelector('.tool-section-body textarea[readonly]')
   if (textarea) return () => textarea.value
   const box = section.querySelector('.tool-section-body .result-box, .tool-section-body .result-table')
@@ -49,6 +88,7 @@ function toolbarButton(icon, label, onClick) {
 
 export function enhanceResultSections(container, { toolName = 'result' } = {}) {
   if (!container) return
+  const isReferenceTool = REFERENCE_TOOLS.has(toolName)
   const sections = container.querySelectorAll('.tool-section')
   sections.forEach(section => {
     if (section.dataset.resultEnhanced) return
@@ -59,6 +99,12 @@ export function enhanceResultSections(container, { toolName = 'result' } = {}) {
     const body = section.querySelector(':scope > .tool-section-body')
     if (!header || !body) return
 
+    // Skip toolbar entirely on static reference lookup tables.
+    if (isReferenceTool) {
+      section.dataset.resultEnhanced = 'true'
+      return
+    }
+
     let group = header.querySelector(':scope > .btn-group')
     if (!group) {
       group = createElement('div', { className: 'btn-group' })
@@ -66,16 +112,27 @@ export function enhanceResultSections(container, { toolName = 'result' } = {}) {
     }
 
     // Copy — only when the tool didn't already provide one for this section.
-    if (!group.querySelector('.btn-icon[title="复制"], .btn-icon[aria-label^="复制"]')) {
+    const hasCopy = [...group.querySelectorAll('button')].some(btn => {
+      const label = `${btn.title || ''} ${btn.getAttribute('aria-label') || ''} ${btn.textContent || ''}`.trim()
+      return /^复制/.test(label) || btn.title === '复制'
+    })
+    if (!hasCopy) {
       group.appendChild(toolbarButton(resultIcons.copy, '复制', event => {
         copyToClipboard(getContent())
         flashCopied(event.currentTarget)
       }))
     }
 
-    // Download.
-    const filename = `${toolName.replace(/\s+/g, '-').toLowerCase() || 'result'}.txt`
-    group.appendChild(toolbarButton(resultIcons.download, '下载为文件', () => downloadText(filename, getContent())))
+    // Download — guard against saving empty 0-byte files.
+    const filename = downloadFilenameFor(toolName)
+    group.appendChild(toolbarButton(resultIcons.download, '下载为文件', () => {
+      const content = String(getContent() ?? '')
+      if (!content.trim()) {
+        showToast('没有可下载的内容')
+        return
+      }
+      downloadText(filename, content)
+    }))
 
     // Send the result to another tool as its input (sessionStorage handoff).
     group.appendChild(toolbarButton(resultIcons.send, '发送到其他工具', () => {
@@ -100,7 +157,7 @@ export function enhanceResultSections(container, { toolName = 'result' } = {}) {
 
     // Wrap toggle (only meaningful for a result box / pre-wrap content).
     const box = body.querySelector('.result-box')
-    if (box) {
+    if (box && !box.hasAttribute('data-no-wrap')) {
       const wrapBtn = toolbarButton(resultIcons.wrap, '切换自动换行', () => {
         const nowrap = box.classList.toggle('nowrap')
         wrapBtn.classList.toggle('active', nowrap)

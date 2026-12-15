@@ -97,33 +97,33 @@ export default {
     const playButton = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '⏮ 上一个',
+      textContent: '上一个',
       disabled: '',
       onClick: () => playAdjacent(-1)
     })
     const nextButton = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '下一个 ⏭',
+      textContent: '下一个',
       disabled: '',
       onClick: () => playAdjacent(1)
     })
     const loopToggle = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '🔁 顺序循环：开',
+      textContent: '顺序循环：开',
       onClick: () => {
         audio.loop = !audio.loop
-        loopToggle.textContent = audio.loop ? '🔁 单曲循环：开' : '🔁 顺序循环：开'
+        loopToggle.textContent = audio.loop ? '单曲循环：开' : '顺序循环：开'
       }
     })
     const visualizerToggle = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '📊 可视化：关',
+      textContent: '可视化：关',
       onClick: () => {
         visualizerEnabled = !visualizerEnabled
-        visualizerToggle.textContent = visualizerEnabled ? '📊 可视化：开' : '📊 可视化：关'
+        visualizerToggle.textContent = visualizerEnabled ? '可视化：开' : '可视化：关'
         canvas.classList.toggle('hidden', !visualizerEnabled)
         if (visualizerEnabled) {
           ensureVisualizer()

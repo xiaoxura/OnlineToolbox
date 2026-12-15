@@ -1,5 +1,5 @@
 import "../../styles/tools/color-contrast.css"
-import { createElement, createSection } from '../../utils/dom.js'
+import { createCopyButton, createElement, createSection } from '../../utils/dom.js'
 
 function parseHex(value) {
   const hex = value.trim().replace(/^#/, '')
@@ -40,6 +40,11 @@ export default {
     const background = colorField('背景色', '#ffffff')
     const result = createElement('div', { className: 'contrast-result', role: 'status', 'aria-live': 'polite' })
     const preview = createElement('div', { className: 'contrast-preview', textContent: 'Aa 示例文本' })
+    let latestSummary = ''
+
+    const badge = (label, pass) =>
+      `<span class="badge ${pass ? 'badge-success' : 'badge-error'}">${label} ${pass ? '通过' : '未通过'}</span>`
+
     const update = () => {
       try {
         const ratio = contrastRatio(foreground.text.value, background.text.value)
@@ -47,21 +52,43 @@ export default {
         const normalAA = ratio >= 4.5
         const largeAA = ratio >= 3
         const normalAAA = ratio >= 7
-        result.innerHTML = `<strong>${ratioText}</strong><span>普通文本：${normalAA ? 'AA 通过' : 'AA 未通过'} · AAA ${normalAAA ? '通过' : '未通过'}</span><span>大号文本：${largeAA ? 'AA 通过' : 'AA 未通过'}</span>`
+        const largeAAA = ratio >= 4.5
+        latestSummary = `${ratioText} (${foreground.text.value} / ${background.text.value})`
+        result.innerHTML =
+          `<strong>${ratioText}</strong>` +
+          `<span>普通文本：${badge('AA', normalAA)} ${badge('AAA', normalAAA)}</span>` +
+          `<span>大号文本：${badge('AA', largeAA)} ${badge('AAA', largeAAA)}</span>`
         preview.style.color = foreground.text.value
         preview.style.backgroundColor = background.text.value
       } catch (error) {
+        latestSummary = ''
         result.textContent = error.message
       }
     }
+
+    const swapBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '交换前景/背景',
+      onClick: () => {
+        const fg = foreground.text.value
+        foreground.text.value = background.text.value
+        background.text.value = fg
+        if (/^#[\da-f]{6}$/i.test(foreground.text.value)) foreground.picker.value = foreground.text.value
+        if (/^#[\da-f]{6}$/i.test(background.text.value)) background.picker.value = background.text.value
+        update()
+      }
+    })
+    const copyBtn = createCopyButton(() => latestSummary)
+
     foreground.text.addEventListener('input', update)
     background.text.addEventListener('input', update)
     foreground.picker.addEventListener('input', update)
     background.picker.addEventListener('input', update)
     container.append(
-      createSection('颜色', createElement('div', { className: 'color-contrast-grid' }, [foreground.element, background.element])),
+      createSection('颜色', createElement('div', { className: 'color-contrast-grid' }, [foreground.element, background.element]), [swapBtn]),
       createSection('对比预览', preview),
-      createSection('WCAG 结果', result)
+      createSection('WCAG 结果', result, [copyBtn])
     )
     update()
   }

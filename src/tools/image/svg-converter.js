@@ -479,7 +479,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 SVG 代码仅在当前浏览器中解析与渲染，不会上传到服务器。'
+        textContent: 'SVG 代码仅在当前浏览器中解析与渲染，不会上传到服务器。'
       }),
       createSection(
         'SVG 输入',

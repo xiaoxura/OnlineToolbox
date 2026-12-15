@@ -511,7 +511,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 SQL 与 JSON 数据只在本机浏览器中转换，不会上传到服务器。'
+        textContent: 'SQL 与 JSON 数据只在本机浏览器中转换，不会上传到服务器。'
       }),
       createElement('div', { className: 'form-group' }, [createElement('div', { className: 'label', textContent: '转换方向' }), modeGroup]),
       tableNameGroup,

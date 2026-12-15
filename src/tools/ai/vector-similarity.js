@@ -148,6 +148,13 @@ export default {
     vectorB.value = SAMPLE_B
     run()
 
+    const VECTOR_SAMPLES = [
+      { a: SAMPLE_A, b: SAMPLE_B },
+      { a: '[1, 0, 0, 0]', b: '[0, 1, 0, 0]' },
+      { a: '[0.6, 0.8, -0.2, 0.1]', b: '[-0.6, -0.75, 0.25, -0.1]' }
+    ]
+    let sampleIdx = 0
+
     container.append(
       createElement('div', { className: 'btn-group form-action-row' }, [
         createElement('button', {
@@ -161,8 +168,9 @@ export default {
           type: 'button',
           textContent: '示例数据',
           onClick: () => {
-            vectorA.value = SAMPLE_A
-            vectorB.value = SAMPLE_B
+            sampleIdx = (sampleIdx + 1) % VECTOR_SAMPLES.length
+            vectorA.value = VECTOR_SAMPLES[sampleIdx].a
+            vectorB.value = VECTOR_SAMPLES[sampleIdx].b
             run()
           }
         })

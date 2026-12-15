@@ -196,9 +196,9 @@ export default {
     })
 
     // --- Result areas ---
-    const fieldResult = createElement('div', { className: 'result-box' })
+    const fieldResult = createElement('div', { className: 'result-box', 'data-no-toolbar': '' })
     const descResult = createElement('div', { className: 'inline-result' })
-    const nextResult = createElement('div', { className: 'result-box' })
+    const nextResult = createElement('div', { className: 'result-box', 'data-no-wrap': '' })
     const errorEl = createElement('div', { className: 'error-text' })
 
     function doParse() {
@@ -219,9 +219,11 @@ export default {
         return
       }
 
-      // Field breakdown
+      // Field breakdown: standard 5-field Linux cron omits the synthetic seconds row.
+      const isFiveField = expr.split(/\s+/).length === 5
       const fieldContainer = createElement('div', {})
       parts.forEach((field, idx) => {
+        if (isFiveField && idx === 0) return
         const item = createElement('div', { className: 'stat-item' }, [
           createElement('span', { className: 'stat-value', textContent: field }),
           createElement('span', { className: 'stat-label', textContent: describeField(field, idx) })

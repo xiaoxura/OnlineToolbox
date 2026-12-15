@@ -45,7 +45,29 @@ function hasEditableTextarea(node) {
   return Boolean(node.matches('textarea:not([readonly])') || node.querySelector('textarea:not([readonly])'))
 }
 
-export function applyTwoColumnLayout(container) {
+// Tools without a 2-option segmented toggle where pushing output back into
+// input is still genuinely useful (iterative formatters, text cleaners, or
+// two-way converters with their own mode controls).
+const SWAP_ALLOWED_TOOLS = new Set([
+  'json', 'css', 'html', 'sql', 'xml', 'javascript', 'yaml', 'toml',
+  'case-convert', 'text-dedup', 'text-sort', 'text-replace', 'line-endings',
+  'text-wrap', 'list-tools', 'text-mask', 'json-sort', 'csv-toolbox',
+  'llm-json-repair', 'json-flatten', 'json-lines', 'toml-json', 'env-json',
+  'properties-json', 'docker-compose-converter', 'crontab-systemd',
+  'sql-json', 'query-string', 'url-defang', 'zh-convert', 'escape',
+  'base64', 'url-encode', 'html-entity', 'unicode', 'hex', 'base58',
+  'base32', 'punycode', 'morse-code', 'aes', 'des', 'classic-cipher',
+  'text-encrypt'
+])
+
+function hasExistingButton(root, pattern) {
+  return [...root.querySelectorAll('button')].some(btn => {
+    const label = `${btn.textContent || ''} ${btn.getAttribute('aria-label') || ''} ${btn.title || ''}`
+    return pattern.test(label)
+  })
+}
+
+export function applyTwoColumnLayout(container, { toolId = '' } = {}) {
   if (!container || container.dataset.ioLayout) return false
   if (container.querySelector(IO_SKIP_SELECTOR)) return false
 
@@ -89,6 +111,15 @@ export function applyTwoColumnLayout(container) {
     inputNodes.unshift(head.pop())
   }
 
+  // Snapshot existing clear/swap buttons BEFORE moving children out of container
+  // into inputCol/outputCol, otherwise container no longer contains them yet.
+  const alreadyHasClear = hasExistingButton(container, /清空|清除|重置/)
+  const alreadyHasSwap = hasExistingButton(container, /交换|互换/)
+  const hasBinaryToggle = Boolean(
+    [...container.querySelectorAll('.segmented-group[role="radiogroup"]')]
+      .some(seg => seg.querySelectorAll('[role="radio"]').length === 2)
+  )
+
   const grid = createElement('div', { className: 'tool-io-grid' })
   const inputCol = createElement('div', { className: 'tool-io-col tool-io-input' })
   const outputCol = createElement('div', { className: 'tool-io-col tool-io-output' })
@@ -107,13 +138,45 @@ export function applyTwoColumnLayout(container) {
     }
   }
 
-  // When both sides hold a textarea, offer a swap control between the columns:
-  // it pushes the output back into the input and re-runs the tool. For a
-  // two-way tool (a binary encode/decode segmented toggle) it also flips the
-  // direction, so "swap" really means "convert the result back".
+  // Provide a consistent "清空" action when the tool has an editable textarea
+  // and doesn't already offer its own clear/reset button.
   const inputTA = inputCol.querySelector('textarea:not([readonly])')
   const outputTA = outputCol.querySelector('textarea[readonly]')
-  if (inputTA && outputTA) {
+  if (inputTA && !alreadyHasClear) {
+    const header = firstInputSection?.querySelector(':scope > .tool-section-header')
+    const targetGroup = header
+      ? (header.querySelector(':scope > .btn-group') || (() => {
+          const g = createElement('div', { className: 'btn-group' })
+          header.appendChild(g)
+          return g
+        })())
+      : inputCol.querySelector('.btn-group')
+    if (targetGroup) {
+      targetGroup.appendChild(createElement('button', {
+        className: header ? 'btn btn-secondary btn-sm' : 'btn btn-secondary',
+        type: 'button',
+        textContent: '清空',
+        onClick: () => {
+          inputTA.value = ''
+          inputTA.dispatchEvent(new Event('input', { bubbles: true }))
+          inputTA.dispatchEvent(new Event('change', { bubbles: true }))
+          if (outputTA) outputTA.value = ''
+          inputTA.focus()
+        }
+      }))
+    }
+  }
+
+  // Only offer the swap button when the tool is genuinely bidirectional or
+  // iterative — never on one-way hashes/generators/extractors, and never when
+  // the tool already renders its own swap control (e.g. json-yaml).
+  const canSwap = Boolean(
+    inputTA && outputTA &&
+    !alreadyHasSwap &&
+    (container.dataset.swappable === 'true' || hasBinaryToggle || SWAP_ALLOWED_TOOLS.has(toolId))
+  )
+
+  if (canSwap) {
     const swapBtn = createElement('button', {
       className: 'io-swap-btn',
       type: 'button',

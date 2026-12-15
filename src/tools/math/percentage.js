@@ -1,4 +1,4 @@
-import { createElement, createSegmentedGroup, createTabGroup } from '../../utils/dom.js'
+import { createCopyButton, createElement, createSegmentedGroup, createTabGroup } from '../../utils/dom.js'
 
 // Percentage arithmetic. Every function validates its inputs and throws a
 // Chinese message on bad or undefined results so the UI can surface the reason
@@ -88,10 +88,13 @@ function createQuestion({ fields, header, formula, compute }) {
     return values
   }
 
+  let latestResult = ''
+
   function run() {
     const values = readValues()
     if ([...inputs.values()].some(input => input.value === '')) {
       errorEl.textContent = ''
+      latestResult = ''
       resultRow.replaceChildren(createElement('span', { className: 'result-value', textContent: '请输入全部数值' }))
       detailEl.textContent = `公式：${formula}`
       return
@@ -99,12 +102,17 @@ function createQuestion({ fields, header, formula, compute }) {
     try {
       const outcome = compute(values)
       errorEl.textContent = ''
-      resultRow.replaceChildren(createElement('span', {
-        className: 'result-value',
-        textContent: outcome.value
-      }))
+      latestResult = String(outcome.value)
+      resultRow.replaceChildren(
+        createElement('span', {
+          className: 'result-value',
+          textContent: outcome.value
+        }),
+        createCopyButton(() => latestResult)
+      )
       detailEl.textContent = outcome.detail ? `${outcome.detail}　|　公式：${formula}` : `公式：${formula}`
     } catch (cause) {
+      latestResult = ''
       resultRow.replaceChildren()
       detailEl.textContent = ''
       errorEl.textContent = cause instanceof Error ? cause.message : String(cause)

@@ -263,7 +263,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 文本只在本地分词与计算，不会上传到服务器。'
+        textContent: '文本只在本地分词与计算，不会上传到服务器。'
       }),
       createElement('div', { className: 'form-row' }, [
         createElement('div', { className: 'form-group' }, [

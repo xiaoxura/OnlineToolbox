@@ -3,15 +3,15 @@ import { createElement, createCopyButton, createSection } from '../../utils/dom.
 export default {
   render(container) {
     // Quantity input
-    const countLabel = createElement('label', { className: 'label' }, ['数量'])
+    const countLabel = createElement('label', { className: 'option-label', for: 'uuid-count' }, ['数量'])
     const countInput = createElement('input', {
-      className: 'input',
+      className: 'option-input',
+      id: 'uuid-count',
       type: 'number',
       value: '1',
       min: '1',
       max: '100'
     })
-    const countGroup = createElement('div', { className: 'form-group' }, [countLabel, countInput])
 
     // Uppercase toggle
     const uppercaseCheck = createElement('input', {
@@ -35,9 +35,6 @@ export default {
       hyphenCheck,
       createElement('span', { textContent: '带连字符' })
     ])
-
-    // Options row
-    const optionsRow = createElement('div', { className: 'form-row' }, [countGroup, uppercaseGroup, hyphenGroup])
 
     // Output
     const outputTextarea = createElement('textarea', {
@@ -71,14 +68,25 @@ export default {
 
     const generateBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       onClick: generate
-    }, ['生成'])
+    }, ['重新生成'])
 
-    const btnGroup = createElement('div', { className: 'btn-group' }, [generateBtn])
+    uppercaseCheck.addEventListener('change', generate)
+    hyphenCheck.addEventListener('change', generate)
+    countInput.addEventListener('change', generate)
+
+    const optionsRow = createElement('div', { className: 'option-row' }, [
+      countLabel,
+      countInput,
+      uppercaseGroup,
+      hyphenGroup,
+      generateBtn
+    ])
+
     const outputSection = createSection('生成结果', outputTextarea, [copyBtn])
 
-    container.appendChild(optionsRow)
-    container.appendChild(btnGroup)
-    container.appendChild(outputSection)
+    container.append(optionsRow, outputSection)
+    generate()
   }
 }

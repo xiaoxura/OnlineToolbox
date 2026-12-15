@@ -93,8 +93,29 @@ export default {
         radixSelect
       ])
     ])
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        radixSelect.value = '10'
+        input.value = '2026'
+        convert()
+      }
+    })
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        input.value = ''
+        convert()
+        input.focus()
+      }
+    })
+
     const inputContent = createElement('div', {}, [inputRow, errorEl])
-    const inputSection = createSection('输入', inputContent)
+    const inputSection = createSection('输入', inputContent, [sampleBtn, clearBtn])
     const resultSection = createSection('转换结果', resultsEl)
 
     container.appendChild(inputSection)

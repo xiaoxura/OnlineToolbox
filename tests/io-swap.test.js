@@ -49,4 +49,19 @@ describe('IO swap button', () => {
     expect(grid.classList.contains('has-swap')).toBe(false)
     expect(grid.querySelector('.io-swap-btn')).toBeNull()
   })
+
+  it('does not add a swap button on one-way tools (md5, json-csv)', async () => {
+    for (const id of ['md5', 'json-csv']) {
+      const container = await renderSplit(id)
+      expect(container.querySelector('.io-swap-btn'), `${id} should not be swappable`).toBeNull()
+    }
+  })
+
+  it('adds exactly one swap button on json-yaml without duplication', async () => {
+    const container = await renderSplit('json-yaml')
+    const swapButtons = [...container.querySelectorAll('button')].filter(btn =>
+      /交换|互换/.test(`${btn.textContent || ''} ${btn.getAttribute('aria-label') || ''}`)
+    )
+    expect(swapButtons).toHaveLength(1)
+  })
 })

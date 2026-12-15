@@ -1,9 +1,10 @@
 /* --- Markdown 预览排版 --- */
-/* Side-by-side source/preview: top-align so the two labels line up. */
-.markdown-split { align-items: flex-start; }
+/* Side-by-side source/preview: stretch columns so heights align cleanly. */
+.markdown-split { align-items: stretch; }
+.markdown-source { min-height: 420px; }
 
 .markdown-preview {
-  min-height: 200px;
+  min-height: 420px;
   max-width: 100%;
   overflow-x: auto;
   font-family: var(--font-sans);

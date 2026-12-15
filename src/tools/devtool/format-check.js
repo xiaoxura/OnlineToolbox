@@ -94,7 +94,7 @@ export default {
         value: 'date', label: '日期',
         pattern: /^\d{4}[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\d|3[01])$/,
         patternStr: '^\\d{4}[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\\d|3[01])$',
-        placeholder: '请输入日期 (如 2024-01-15)',
+        placeholder: '请输入日期 (如 2026-06-15)',
         validate(val) {
           const m = val.match(/^(\d{4})[-/](\d{2})[-/](\d{2})$/)
           if (!m) return false

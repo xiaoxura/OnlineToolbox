@@ -225,6 +225,7 @@ function tableRow(label, value) {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const dialectSelect = createElement('select', { className: 'select', 'aria-label': '数据库协议' },
       DIALECTS.map(dialect => createElement('option', { value: dialect.id, textContent: `${dialect.label} (${dialect.scheme}://)` })))
 

@@ -1,5 +1,6 @@
+import '../../styles/tools/drop-area.css'
 import '../../styles/tools/file-hash.css'
-import { createElement, createCopyButton, createSection } from '../../utils/dom.js'
+import { createElement, createCopyButton, createDropLabel, createSection } from '../../utils/dom.js'
 import { digestFile } from '../../utils/hash.js'
 
 // Files above this size are digested in a worker. Smaller ones finish before the
@@ -75,11 +76,12 @@ export default {
     fileInput.addEventListener('change', calculate)
     algorithm.addEventListener('change', () => { if (fileInput.files?.length) calculate() })
     container.append(
-      createElement('div', { className: 'privacy-notice', textContent: '🔒 文件仅在当前浏览器读取和计算，不会上传到服务器；大文件会分块读取并在 Worker 中计算。' }),
-      createElement('div', { className: 'form-row' }, [
-        createElement('div', { className: 'form-group' }, [createElement('label', { className: 'label', textContent: '选择文件' }), fileInput]),
-        createElement('div', { className: 'form-group' }, [createElement('label', { className: 'label', textContent: '哈希算法' }), algorithm])
-      ]),
+      createElement('div', { className: 'privacy-notice', textContent: '文件仅在当前浏览器读取和计算，不会上传到服务器；大文件会分块读取并在 Worker 中计算。' }),
+      createSection('选择文件', createDropLabel(fileInput, {
+        title: '选择或拖入本地文件',
+        hint: '支持任意大小文件，大文件自动分块并在后台 Worker 中计算'
+      })),
+      createElement('div', { className: 'form-group' }, [createElement('label', { className: 'label', textContent: '哈希算法' }), algorithm]),
       createElement('button', { className: 'btn btn-primary', type: 'button', textContent: '计算文件哈希', onClick: calculate }),
       status,
       createElement('div', { className: 'file-progress-wrap' }, [progress, progressText]),

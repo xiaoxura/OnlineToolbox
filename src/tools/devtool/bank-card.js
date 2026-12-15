@@ -96,12 +96,34 @@ export default {
 
     const validateBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       textContent: '校验',
       onClick: doValidate
     })
 
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        const prefix = '622202100112345678'
+        let sum = 0
+        let alt = true
+        for (let i = prefix.length - 1; i >= 0; i--) {
+          let n = parseInt(prefix[i], 10)
+          if (alt) { n *= 2; if (n > 9) n -= 9 }
+          sum += n
+          alt = !alt
+        }
+        const checkDigit = (10 - (sum % 10)) % 10
+        document.getElementById('bc-input').value = prefix + checkDigit
+        doValidate()
+      }
+    })
+
     const clearBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       textContent: '清空',
       onClick: () => {
         document.getElementById('bc-input').value = ''
@@ -110,7 +132,7 @@ export default {
       }
     })
 
-    const btnGroup = createElement('div', { className: 'btn-group' }, [validateBtn, clearBtn])
+    const btnGroup = createElement('div', { className: 'btn-group' }, [validateBtn, sampleBtn, clearBtn])
 
     const errorEl = createElement('div', { className: 'error-text' })
 

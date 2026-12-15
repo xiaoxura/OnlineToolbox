@@ -352,7 +352,7 @@ export default {
     })
 
     container.append(
-      createElement('div', { className: 'privacy-notice', textContent: '🔒 数据仅在当前浏览器中解析，不会上传到服务器。' }),
+      createElement('div', { className: 'privacy-notice', textContent: '数据仅在当前浏览器中解析，不会上传到服务器。' }),
       createElement('div', { className: 'form-row' }, [
         createElement('div', { className: 'form-group' }, [
           createElement('label', { className: 'label', for: 'data-table-format', textContent: '输入格式' }),

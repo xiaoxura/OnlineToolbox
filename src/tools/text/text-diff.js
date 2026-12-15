@@ -15,7 +15,7 @@ export default {
     })
 
     const inputsRow = createElement('div', {
-      className: 'form-row'
+      className: 'form-row tool-wide'
     })
     const leftCol = createElement('div', { className: 'form-group' })
     const rightCol = createElement('div', { className: 'form-group' })
@@ -30,8 +30,41 @@ export default {
 
     const outputEl = createElement('div', { className: 'diff-output' })
 
+    const runCompare = () => {
+      const left = leftInput.value
+      const right = rightInput.value
+      const diff = Diff.diffLines(left, right)
+
+      outputEl.innerHTML = ''
+
+      if (!left && !right) {
+        return
+      }
+
+      if (left === right) {
+        outputEl.textContent = '两段文本完全相同，没有差异。'
+        return
+      }
+
+      diff.forEach(part => {
+        const lines = part.value.replace(/\n$/, '').split('\n')
+        lines.forEach(line => {
+          const div = document.createElement('div')
+          div.className = 'diff-line'
+          if (part.added) {
+            div.classList.add('diff-added')
+          } else if (part.removed) {
+            div.classList.add('diff-removed')
+          }
+          div.textContent = line
+          outputEl.appendChild(div)
+        })
+      })
+    }
+
     const exampleBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       textContent: '示例数据',
       onClick() {
         leftInput.value = `function hello(name) {
@@ -58,39 +91,38 @@ function add(a, b) {
 
 const message = "welcome"
 const version = "2.0"`
+        runCompare()
+      }
+    })
+
+    const swapBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '交换左右',
+      onClick() {
+        const tmp = leftInput.value
+        leftInput.value = rightInput.value
+        rightInput.value = tmp
+        if (leftInput.value || rightInput.value) runCompare()
+      }
+    })
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '清空',
+      onClick() {
+        leftInput.value = ''
+        rightInput.value = ''
+        outputEl.innerHTML = ''
       }
     })
 
     const compareBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       textContent: '对比差异',
-      onClick() {
-        const left = leftInput.value
-        const right = rightInput.value
-        const diff = Diff.diffLines(left, right)
-
-        outputEl.innerHTML = ''
-
-        if (left === right) {
-          outputEl.textContent = '两段文本完全相同，没有差异。'
-          return
-        }
-
-        diff.forEach(part => {
-          const lines = part.value.replace(/\n$/, '').split('\n')
-          lines.forEach(line => {
-            const div = document.createElement('div')
-            div.className = 'diff-line'
-            if (part.added) {
-              div.classList.add('diff-added')
-            } else if (part.removed) {
-              div.classList.add('diff-removed')
-            }
-            div.textContent = line
-            outputEl.appendChild(div)
-          })
-        })
-      }
+      onClick: runCompare
     })
 
     const copyBtn = createCopyButton(() => {
@@ -104,10 +136,12 @@ const version = "2.0"`
       }).join('')
     })
 
-    const actionsRow = createElement('div', { className: 'btn-group' })
-    actionsRow.appendChild(exampleBtn)
-    actionsRow.appendChild(compareBtn)
-    actionsRow.appendChild(copyBtn)
+    const actionsRow = createElement('div', { className: 'btn-group' }, [
+      compareBtn,
+      exampleBtn,
+      swapBtn,
+      clearBtn
+    ])
 
     const inputSection = createSection('输入文本', inputsRow)
     const resultSection = createSection('差异结果', outputEl, [copyBtn])

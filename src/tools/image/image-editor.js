@@ -1,3 +1,4 @@
+import '../../styles/tools/drop-area.css'
 import '../../styles/tools/image-editor.css'
 import { createElement, createSection, createSegmentedGroup } from '../../utils/dom.js'
 import { downloadBlob } from '../../utils/download.js'
@@ -73,6 +74,7 @@ export function buildWatermarkLayout({ canvasWidth, canvasHeight, position = 'bo
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     let sourceBitmap = null
     let sourceWidth = 0
     let sourceHeight = 0
@@ -87,6 +89,55 @@ export default {
       onChange: event => {
         const selected = event.target.files?.[0]
         if (selected) loadImage(selected)
+      }
+    })
+
+    const dropLabel = createElement('label', { className: 'drop-area', for: 'ie-file' }, [
+      fileInput,
+      createElement('strong', { textContent: '选择或拖入一张图片' }),
+      createElement('span', { className: 'drop-text', textContent: '支持 PNG / JPEG / WebP，处理全部在本地完成' })
+    ])
+    dropLabel.addEventListener('dragover', event => {
+      event.preventDefault()
+      dropLabel.classList.add('dragover')
+    })
+    dropLabel.addEventListener('dragleave', () => dropLabel.classList.remove('dragover'))
+    dropLabel.addEventListener('drop', event => {
+      event.preventDefault()
+      dropLabel.classList.remove('dragover')
+      const file = event.dataTransfer?.files?.[0]
+      if (file) loadImage(file)
+    })
+
+    const sampleImageButton = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例图片',
+      onClick: async () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 640
+        canvas.height = 400
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return
+        const grad = ctx.createLinearGradient(0, 0, 640, 400)
+        grad.addColorStop(0, '#4f46e5')
+        grad.addColorStop(0.55, '#0ea5e9')
+        grad.addColorStop(1, '#10b981')
+        ctx.fillStyle = grad
+        ctx.fillRect(0, 0, 640, 400)
+        ctx.fillStyle = 'rgba(255,255,255,0.16)'
+        ctx.beginPath()
+        ctx.arc(520, 90, 110, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        ctx.font = 'bold 34px sans-serif'
+        ctx.fillText('OnlineToolbox 示例图', 48, 195)
+        ctx.font = '18px sans-serif'
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'
+        ctx.fillText('640 × 400 · 支持本地裁剪、旋转、翻转与文字水印', 48, 238)
+        canvas.toBlob(blob => {
+          if (blob) loadImage(blob)
+        }, 'image/png')
       }
     })
 
@@ -467,21 +518,20 @@ export default {
     syncQualityState()
     updateSizeHint()
 
-    container.append(
-      createElement('div', {
-        className: 'privacy-notice',
-        textContent: '🔒 图片仅在当前浏览器中处理，不会上传到服务器。'
-      }),
+    const stageCol = createElement('div', { className: 'image-editor-stage tool-stack' }, [
       createSection(
-        '选择图片',
+        '选择图片与预览',
         createElement('div', { className: 'tool-stack' }, [
-          createElement('div', { className: 'form-group' }, [
-            createElement('label', { className: 'label', for: 'ie-file', textContent: '图片文件' }),
-            fileInput
-          ]),
-          previewWrap
-        ])
-      ),
+          dropLabel,
+          previewWrap,
+          errorText,
+          status
+        ]),
+        [sampleImageButton]
+      )
+    ])
+
+    const controlsCol = createElement('div', { className: 'tool-stack' }, [
       createSection(
         '旋转、翻转与裁剪',
         createElement('div', { className: 'tool-stack' }, [
@@ -539,11 +589,17 @@ export default {
               qualityHint
             ])
           ]),
-          createElement('div', { className: 'btn-group' }, [processButton, downloadButton]),
-          errorText,
-          status
+          createElement('div', { className: 'btn-group' }, [processButton, downloadButton])
         ])
       )
+    ])
+
+    container.append(
+      createElement('div', {
+        className: 'privacy-notice',
+        textContent: '图片仅在当前浏览器中处理，不会上传到服务器。'
+      }),
+      createElement('div', { className: 'image-editor-layout' }, [stageCol, controlsCol])
     )
   }
 }

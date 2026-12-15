@@ -67,7 +67,27 @@ export default {
 
     input.addEventListener('input', updateStats)
 
-    const section = createSection('字符统计', input)
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        input.value = '在线工具箱 OnlineToolbox 2026\n支持中英文字符、UTF-8 字节数、行数与数字实时统计。\n共包含 183 个本地运行的开发者工具。'
+        updateStats()
+      }
+    })
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        input.value = ''
+        updateStats()
+        input.focus()
+      }
+    })
+
+    const section = createSection('字符统计', input, [sampleBtn, clearBtn])
     const resultSection = createSection('统计结果', statsEl)
 
     container.appendChild(section)

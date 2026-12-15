@@ -193,6 +193,17 @@
   list-style: none;
 }
 
+.media-playlist:empty::after {
+  content: '暂未添加文件，选择或拖入本地文件后将显示在这里';
+  display: block;
+  padding: 14px 12px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
 .media-playlist-item.is-active .media-playlist-button {
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 8%, transparent);

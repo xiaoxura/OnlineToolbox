@@ -15,6 +15,7 @@ const MIME_TYPES = [
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const search = createElement('input', { className: 'input', type: 'search', placeholder: '搜索扩展名或 MIME 类型...', 'aria-label': '搜索 MIME 类型' })
     const table = createElement('table', { className: 'result-table' })
     table.innerHTML = '<thead><tr><th>扩展名</th><th>MIME 类型</th><th>类别</th></tr></thead><tbody></tbody>'

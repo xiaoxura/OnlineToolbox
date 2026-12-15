@@ -23,34 +23,50 @@ export default {
       className: 'error-text'
     })
 
-    let inputFormat = 'json'
     const formatGroup = createSegmentedGroup([
       { label: 'JSON', value: 'json' },
       { label: 'YAML', value: 'yaml' }
     ], value => {
-      inputFormat = value
+      if (inputTextarea.value.trim()) {
+        convert(value, value === 'json' ? 'yaml' : 'json')
+      }
     }, { label: '输入格式' })
     const setInputFormat = value => {
-      inputFormat = value
       formatGroup.setValue(value)
     }
 
     // Sample data buttons
     const jsonSampleBtn = createElement('button', {
-      className: 'btn btn-secondary',
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
       textContent: 'JSON 示例',
       onClick: () => {
         inputTextarea.value = JSON.stringify({ name: '示例', version: 1, items: ['a', 'b', 'c'], config: { debug: true, timeout: 30 } }, null, 2)
         setInputFormat('json')
+        convert('json', 'yaml')
       }
     })
 
     const yamlSampleBtn = createElement('button', {
-      className: 'btn btn-secondary',
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
       textContent: 'YAML 示例',
       onClick: () => {
         inputTextarea.value = 'name: 示例\nversion: 1\nitems:\n  - a\n  - b\n  - c\nconfig:\n  debug: true\n  timeout: 30'
         setInputFormat('yaml')
+        convert('yaml', 'json')
+      }
+    })
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        inputTextarea.value = ''
+        outputTextarea.value = ''
+        errorEl.textContent = ''
+        inputTextarea.focus()
       }
     })
 
@@ -68,23 +84,16 @@ export default {
     // Convert buttons
     const convertJsonToYamlBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       textContent: 'JSON → YAML',
       onClick: () => convert('json', 'yaml')
     })
 
     const convertYamlToJsonBtn = createElement('button', {
-      className: 'btn btn-primary',
+      className: 'btn btn-secondary',
+      type: 'button',
       textContent: 'YAML → JSON',
       onClick: () => convert('yaml', 'json')
-    })
-
-    const convertBothBtn = createElement('button', {
-      className: 'btn btn-secondary',
-      textContent: '智能转换 →',
-      onClick: () => {
-        if (inputFormat === 'json') convert('json', 'yaml')
-        else convert('yaml', 'json')
-      }
     })
 
     function convert(from, to) {
@@ -117,34 +126,17 @@ export default {
       }
     }
 
-    const copyInputBtn = createCopyButton(() => inputTextarea.value)
     const copyOutputBtn = createCopyButton(() => outputTextarea.value)
 
-    // Swap button
-    const swapBtn = createElement('button', {
-      className: 'btn btn-secondary',
-      textContent: '⇄ 交换',
-      onClick: () => {
-        const temp = inputTextarea.value
-        inputTextarea.value = outputTextarea.value
-        outputTextarea.value = temp
-        setInputFormat(inputFormat === 'json' ? 'yaml' : 'json')
-      }
-    })
-
-    const btnRow = createElement('div', { className: 'btn-group' }, [
+    const topToolbar = createElement('div', { className: 'option-row' }, [
+      formatGroup,
       convertJsonToYamlBtn,
-      convertYamlToJsonBtn,
-      convertBothBtn,
-      swapBtn
+      convertYamlToJsonBtn
     ])
 
-    const sampleRow = createElement('div', { className: 'btn-group' }, [jsonSampleBtn, yamlSampleBtn])
-
-    const inputSection = createSection('输入', createElement('div', { className: 'tool-stack' }, [formatGroup, inputTextarea, sampleRow, btnRow, errorEl]), [copyInputBtn])
+    const inputSection = createSection('输入', createElement('div', { className: 'tool-stack' }, [inputTextarea, errorEl]), [jsonSampleBtn, yamlSampleBtn, clearBtn])
     const outputSection = createSection('输出', outputTextarea, [copyOutputBtn])
 
-    container.appendChild(inputSection)
-    container.appendChild(outputSection)
+    container.append(topToolbar, inputSection, outputSection)
   }
 }

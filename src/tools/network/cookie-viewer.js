@@ -121,6 +121,7 @@ const SAMPLE_COOKIE_HEADER = 'session_id=abc123; theme=dark; lang=zh-CN'
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const input = createElement('textarea', {
       className: 'textarea large',
       placeholder: '粘贴 Cookie 请求头或 Set-Cookie 响应头，例如：\nsession_id=abc123; Path=/; HttpOnly\n\n也可以直接粘贴多条 Set-Cookie，每行一条。',
@@ -201,7 +202,7 @@ export default {
     })
 
     container.append(
-      createElement('div', { className: 'privacy-notice', textContent: '🔒 Cookie 字符串只在当前浏览器中解析，不会上传到服务器。' }),
+      createElement('div', { className: 'privacy-notice', textContent: 'Cookie 字符串只在当前浏览器中解析，不会上传到服务器。' }),
       input,
       createElement('div', { className: 'btn-group form-action-row' }, [parseButton, sampleButton, headerSampleButton, readButton, clearButton]),
       status,

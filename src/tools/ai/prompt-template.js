@@ -53,6 +53,19 @@ const SAMPLE_VARIABLES = `{
   "context": "令牌桶与漏桶的区别"
 }`
 
+const SAMPLES = [
+  { template: SAMPLE_TEMPLATE, variables: SAMPLE_VARIABLES },
+  {
+    template: `请评审以下 {{language}} 代码片段，重点关注 {{focus}}：\n\n\`\`\`{{language}}\n{{code}}\n\`\`\`\n\n输出格式：{{output_format}}`,
+    variables: JSON.stringify({
+      language: 'JavaScript',
+      focus: '边界条件、错误处理与可读性',
+      code: 'async function fetchUser(id) {\n  const res = await fetch(`/api/users/${id}`)\n  return res.json()\n}',
+      output_format: '按严重程度列出问题并给出修复代码'
+    }, null, 2)
+  }
+]
+
 export default {
   render(container) {
     const template = createElement('textarea', {
@@ -104,6 +117,7 @@ export default {
     variables.value = SAMPLE_VARIABLES
     run()
 
+    let sampleIdx = 0
     container.append(
       createElement('div', { className: 'btn-group form-action-row' }, [
         createElement('button', {
@@ -117,8 +131,9 @@ export default {
           type: 'button',
           textContent: '示例数据',
           onClick: () => {
-            template.value = SAMPLE_TEMPLATE
-            variables.value = SAMPLE_VARIABLES
+            sampleIdx = (sampleIdx + 1) % SAMPLES.length
+            template.value = SAMPLES[sampleIdx].template
+            variables.value = SAMPLES[sampleIdx].variables
             run()
           }
         })

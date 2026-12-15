@@ -91,14 +91,14 @@ export default {
     const playButton = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '⏮ 上一个',
+      textContent: '上一个',
       disabled: '',
       onClick: () => playAdjacent(-1)
     })
     const nextButton = createElement('button', {
       className: 'btn btn-secondary',
       type: 'button',
-      textContent: '下一个 ⏭',
+      textContent: '下一个',
       disabled: '',
       onClick: () => playAdjacent(1)
     })

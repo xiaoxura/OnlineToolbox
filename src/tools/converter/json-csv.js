@@ -110,10 +110,9 @@ export default {
 
     const btnRow = createElement('div', { className: 'btn-group' }, [convertBtn, sampleBtn])
 
-    const copyInputBtn = createCopyButton(() => inputTextarea.value)
     const copyOutputBtn = createCopyButton(() => outputTextarea.value)
 
-    const inputSection = createSection('JSON 输入', inputTextarea, [copyInputBtn])
+    const inputSection = createSection('JSON 输入', inputTextarea)
     const outputSection = createSection('CSV 输出', outputTextarea, [copyOutputBtn])
 
     container.appendChild(separatorRow)

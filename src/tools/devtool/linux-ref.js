@@ -27,7 +27,7 @@ const CATEGORIES = [
       { command: 'cd -', desc: '切换到上一次的目录', example: 'cd -' },
       { command: 'pwd', desc: '显示当前工作目录', example: 'pwd' },
       { command: 'mkdir <dir>', desc: '创建目录', example: 'mkdir projects' },
-      { command: 'mkdir -p <path>', desc: '递归创建多级目录', example: 'mkdir -p /data/backup/2024' },
+      { command: 'mkdir -p <path>', desc: '递归创建多级目录', example: 'mkdir -p /data/backup/2026' },
       { command: 'rmdir <dir>', desc: '删除空目录', example: 'rmdir empty_dir' },
       { command: 'tree', desc: '以树形结构显示目录', example: 'tree -L 2 /var' },
       { command: 'du -sh <dir>', desc: '查看目录大小', example: 'du -sh /home/user' },
@@ -214,6 +214,7 @@ const CATEGORIES = [
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const searchInput = createElement('input', {
       className: 'input',
       type: 'text',

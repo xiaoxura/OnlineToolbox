@@ -29,6 +29,7 @@ function numberInput(value, placeholder) {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const modelSelect = createElement('select', { className: 'select', 'aria-label': '选择模型' })
     for (const provider of providers) {
       const group = createElement('optgroup', { label: provider.name })

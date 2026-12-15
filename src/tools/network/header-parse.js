@@ -37,11 +37,29 @@ Content-Length: 1234`
     inputGroup.appendChild(inputLabel)
     inputGroup.appendChild(textarea)
 
+    const SAMPLE_HEADERS = `HTTP/1.1 200 OK
+Date: Tue, 15 Dec 2026 08:00:00 GMT
+Content-Type: application/json; charset=UTF-8
+Cache-Control: public, max-age=3600
+Set-Cookie: session_id=tok_2026_demo; Path=/; HttpOnly; Secure; SameSite=Lax
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Access-Control-Allow-Origin: https://tools.xiaoxura.com
+Content-Encoding: br
+Content-Length: 2048`
+
     const btnGroup = createElement('div', { className: 'btn-group' })
-    const parseBtn = createElement('button', { className: 'btn btn-primary', textContent: '解析' })
-    const clearBtn = createElement('button', { className: 'btn btn-secondary', textContent: '清空' })
-    btnGroup.appendChild(parseBtn)
-    btnGroup.appendChild(clearBtn)
+    const parseBtn = createElement('button', { className: 'btn btn-primary', type: 'button', textContent: '解析' })
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        textarea.value = SAMPLE_HEADERS
+        parseHeaders(textarea.value)
+      }
+    })
+    const clearBtn = createElement('button', { className: 'btn btn-secondary', type: 'button', textContent: '清空' })
+    btnGroup.append(parseBtn, sampleBtn, clearBtn)
 
     const resultContainer = createElement('div', { className: 'tool-stack' })
     const errorText = createElement('div', { className: 'error-text', style: 'display:none' })

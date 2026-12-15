@@ -86,12 +86,29 @@ export default {
 
     const validateBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       textContent: '校验',
       onClick: doValidate
     })
 
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        const prefix = '91110108MA0123456'
+        let sum = 0
+        for (let i = 0; i < 17; i++) sum += BASE_CODES.indexOf(prefix[i]) * WEIGHTS[i]
+        const mod = sum % 31
+        const checkChar = BASE_CODES[mod === 0 ? 0 : 31 - mod]
+        document.getElementById('crc-input').value = prefix + checkChar
+        doValidate()
+      }
+    })
+
     const clearBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       textContent: '清空',
       onClick: () => {
         document.getElementById('crc-input').value = ''
@@ -101,7 +118,7 @@ export default {
       }
     })
 
-    const btnGroup = createElement('div', { className: 'btn-group' }, [validateBtn, clearBtn])
+    const btnGroup = createElement('div', { className: 'btn-group' }, [validateBtn, sampleBtn, clearBtn])
 
     const errorEl = createElement('div', { className: 'error-text' })
 

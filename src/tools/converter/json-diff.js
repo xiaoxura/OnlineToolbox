@@ -62,7 +62,7 @@ export default {
 
   render(container) {
     // Two input areas side by side
-    const inputRow = createElement('div', { className: 'form-row' })
+    const inputRow = createElement('div', { className: 'form-row tool-wide' })
 
     const leftGroup = createElement('div', { className: 'form-group' })
     const leftLabel = createElement('label', { className: 'label', textContent: '原始 JSON' })
@@ -92,9 +92,33 @@ export default {
     })
     const exampleBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       textContent: '示例数据'
     })
-    btnGroup.append(compareBtn, exampleBtn)
+    const swapBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '交换左右',
+      onClick: () => {
+        const tmp = leftInput.value
+        leftInput.value = rightInput.value
+        rightInput.value = tmp
+        if (leftInput.value.trim() && rightInput.value.trim()) compareBtn.click()
+      }
+    })
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        leftInput.value = ''
+        rightInput.value = ''
+        errorEl.textContent = ''
+        lastDiffText = ''
+        resultBox.replaceChildren(createElement('div', { className: 'diff-empty', textContent: '输入两组 JSON 后点击“对比差异”' }))
+      }
+    })
+    btnGroup.append(compareBtn, exampleBtn, swapBtn, clearBtn)
 
     // Output area
     const resultBox = createElement('div', { className: 'diff-output json-diff-output', role: 'status' }, [
@@ -213,6 +237,7 @@ export default {
         active: false,
         role: 'admin'
       }, null, 2)
+      compareBtn.click()
     })
   }
 }

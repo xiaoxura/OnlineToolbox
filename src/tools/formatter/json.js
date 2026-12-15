@@ -1,15 +1,25 @@
 import { createElement, createCopyButton, createSection } from '../../utils/dom.js'
 
+const SAMPLE_JSON = JSON.stringify({
+  service: 'OnlineToolbox',
+  version: '2.0',
+  localOnly: true,
+  features: ['美化', '压缩', '校验'],
+  author: { name: '张三', city: '上海' },
+  limits: { maxSizeMB: 10, timeoutMs: 3000 }
+})
+
 export default {
   render(container) {
     const input = createElement('textarea', {
       className: 'textarea',
       placeholder: '请输入 JSON 文本...',
-      rows: 8
+      rows: 12
     })
 
     const indentSelect = createElement('select', {
-      className: 'select'
+      className: 'select',
+      'aria-label': '缩进设置'
     }, [
       createElement('option', { value: '2', textContent: '缩进 2 空格' }),
       createElement('option', { value: '4', textContent: '缩进 4 空格' }),
@@ -19,7 +29,7 @@ export default {
     const output = createElement('textarea', {
       className: 'textarea',
       placeholder: '结果将显示在这里...',
-      rows: 10,
+      rows: 12,
       readOnly: true
     })
 
@@ -29,7 +39,7 @@ export default {
     })
 
     const infoEl = createElement('div', {
-      className: 'stat-item'
+      className: 'form-hint'
     })
 
     function getIndent() {
@@ -50,30 +60,38 @@ export default {
     function updateInfo(text) {
       const lines = text ? text.split('\n').length : 0
       const chars = text ? text.length : 0
-      infoEl.textContent = `行数: ${lines}  |  字符数: ${chars}`
+      infoEl.textContent = text ? `行数: ${lines}  |  字符数: ${chars}` : ''
+    }
+
+    function runBeautify() {
+      hideError()
+      const text = input.value.trim()
+      if (!text) {
+        output.value = ''
+        updateInfo('')
+        return
+      }
+      try {
+        const parsed = JSON.parse(text)
+        const formatted = JSON.stringify(parsed, null, getIndent())
+        output.value = formatted
+        updateInfo(formatted)
+      } catch (e) {
+        showError('JSON 校验失败: ' + e.message)
+        output.value = ''
+        updateInfo('')
+      }
     }
 
     const beautifyBtn = createElement('button', {
       className: 'btn btn-primary',
-      onClick: () => {
-        hideError()
-        const text = input.value.trim()
-        if (!text) return
-        try {
-          const parsed = JSON.parse(text)
-          const formatted = JSON.stringify(parsed, null, getIndent())
-          output.value = formatted
-          updateInfo(formatted)
-        } catch (e) {
-          showError('JSON 校验失败: ' + e.message)
-          output.value = ''
-          infoEl.textContent = ''
-        }
-      }
+      type: 'button',
+      onClick: runBeautify
     }, ['美化'])
 
     const minifyBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       onClick: () => {
         hideError()
         const text = input.value.trim()
@@ -86,13 +104,14 @@ export default {
         } catch (e) {
           showError('JSON 校验失败: ' + e.message)
           output.value = ''
-          infoEl.textContent = ''
+          updateInfo('')
         }
       }
     }, ['压缩'])
 
     const validateBtn = createElement('button', {
       className: 'btn btn-secondary',
+      type: 'button',
       onClick: () => {
         hideError()
         const text = input.value.trim()
@@ -103,36 +122,54 @@ export default {
         try {
           JSON.parse(text)
           output.value = 'JSON 格式正确！'
-          infoEl.textContent = ''
+          updateInfo('')
         } catch (e) {
           showError('JSON 格式错误: ' + e.message)
           output.value = ''
-          infoEl.textContent = ''
+          updateInfo('')
         }
       }
     }, ['校验'])
 
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        input.value = SAMPLE_JSON
+        runBeautify()
+      }
+    })
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        input.value = ''
+        output.value = ''
+        hideError()
+        updateInfo('')
+        input.focus()
+      }
+    })
+
+    indentSelect.addEventListener('change', () => {
+      if (input.value.trim()) runBeautify()
+    })
+
     const copyBtn = createCopyButton(() => output.value)
 
-    const indentGroup = createElement('div', {
-      className: 'form-group'
-    }, [
-      createElement('label', { className: 'label', textContent: '缩进设置' }),
+    const toolbar = createElement('div', { className: 'option-row' }, [
+      beautifyBtn,
+      minifyBtn,
+      validateBtn,
       indentSelect
     ])
 
-    const btnGroup = createElement('div', {
-      className: 'btn-group'
-    }, [beautifyBtn, minifyBtn, validateBtn, copyBtn])
+    const inputSection = createSection('输入 JSON', createElement('div', { className: 'tool-stack' }, [input, errorEl]), [sampleBtn, clearBtn])
+    const outputSection = createSection('输出结果', createElement('div', { className: 'tool-stack' }, [output, infoEl]), [copyBtn])
 
-    const inputSection = createSection('输入 JSON', input)
-    const outputSection = createSection('输出结果', output, [copyBtn])
-
-    container.appendChild(inputSection)
-    container.appendChild(indentGroup)
-    container.appendChild(btnGroup)
-    container.appendChild(errorEl)
-    container.appendChild(infoEl)
-    container.appendChild(outputSection)
+    container.append(toolbar, inputSection, outputSection)
   }
 }

@@ -428,7 +428,7 @@ export default {
     ])
 
     container.append(
-      createElement('div', { className: 'privacy-notice', textContent: '🔒 图片仅在当前浏览器中解析，不会上传到服务器。' }),
+      createElement('div', { className: 'privacy-notice', textContent: '图片仅在当前浏览器中解析，不会上传到服务器。' }),
       dropArea,
       fileInput,
       statsRow,

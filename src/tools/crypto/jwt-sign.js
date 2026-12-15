@@ -328,6 +328,7 @@ function createKeyRow(labelText, select, hint) {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     // Cached demo material so 「示例数据」 can fill a working sign→verify pair.
     let demoKeys = null
     let lastSigned = null

@@ -302,6 +302,15 @@ export default {
         run()
       }
     })
+    const clearButton = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        input.value = ''
+        run()
+      }
+    })
 
     container.append(
       createElement('div', { className: 'form-row' }, [
@@ -315,7 +324,7 @@ export default {
         ])
       ]),
       encodingHint,
-      createElement('div', { className: 'btn-group form-action-row' }, [runButton, sampleButton]),
+      createElement('div', { className: 'btn-group form-action-row' }, [runButton, sampleButton, clearButton]),
       status,
       error,
       createSection('输入', input),

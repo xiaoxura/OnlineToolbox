@@ -104,8 +104,33 @@ export default {
       }
     })
 
+    const SAMPLE_SVG = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exported from Vector Editor -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 120 120" width="120" height="120">
+  <metadata>OnlineToolbox SVG Sample</metadata>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+  </defs>
+  <g></g>
+  <rect id="unused-bg" data-name="background" x="10" y="10" width="100" height="100" rx="20" fill="url(#bgGrad)" />
+  <circle id="unused-dot" cx="60" cy="60" r="24" fill="#ffffff" />
+</svg>`
+
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        input.value = SAMPLE_SVG
+        compressBtn.click()
+      }
+    })
+
     const copyBtn = createCopyButton(() => output.value)
-    const btnGroup = createElement('div', { className: 'btn-group' }, [compressBtn, copyBtn])
+    const btnGroup = createElement('div', { className: 'btn-group' }, [compressBtn, sampleBtn])
 
     const inputSection = createSection('SVG 输入', input)
     const outputSection = createSection('压缩结果', output, [copyBtn])

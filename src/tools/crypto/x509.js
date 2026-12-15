@@ -1117,7 +1117,7 @@ export default {
     container.append(
       createElement('div', {
         className: 'privacy-notice',
-        textContent: '🔒 证书只在本机浏览器中解析，不会上传到服务器。'
+        textContent: '证书只在本机浏览器中解析，不会上传到服务器。'
       }),
       createElement('div', { className: 'form-group' }, [
         createElement('label', { className: 'label', textContent: '上传证书文件（.pem / .crt / .cer）' }),

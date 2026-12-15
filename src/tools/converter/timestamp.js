@@ -1,20 +1,60 @@
 import "../../styles/tools/timestamp.css"
-import { createElement, createCopyButton, createSection } from '../../utils/dom.js'
+import { createElement, createCopyButton, createSection, copyToClipboard } from '../../utils/dom.js'
 
 export default {
   render(container) {
     // Current timestamp display
     const currentTimeEl = createElement('div', { className: 'live-timestamp' })
     const currentDateEl = createElement('div', { className: 'sub-label' })
+    let paused = false
+    let latestSec = 0
+    let latestMs = 0
 
     function refreshCurrentTime() {
       const now = Date.now()
       const sec = Math.floor(now / 1000)
+      latestSec = sec
+      latestMs = now
       currentTimeEl.textContent = `${sec} / ${now}`
-      currentDateEl.textContent = formatTimestamp(sec, 'local')
+      currentDateEl.textContent = formatTimestamp(now, 'local')
     }
 
-    const currentSection = createSection('当前时间戳', createElement('div', {}, [currentTimeEl, currentDateEl]))
+    const copySecBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '复制秒',
+      onClick: () => copyToClipboard(String(latestSec))
+    })
+    const copyMsBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '复制毫秒',
+      onClick: () => copyToClipboard(String(latestMs))
+    })
+    const pauseBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '暂停',
+      onClick: () => {
+        paused = !paused
+        pauseBtn.textContent = paused ? '继续' : '暂停'
+      }
+    })
+    const fillNowBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '填入下方',
+      onClick: () => {
+        tsInput.value = String(latestSec)
+        convertTimestampToDate()
+      }
+    })
+
+    const currentSection = createSection(
+      '当前时间戳',
+      createElement('div', {}, [currentTimeEl, currentDateEl]),
+      [copySecBtn, copyMsBtn, fillNowBtn, pauseBtn]
+    )
     container.appendChild(currentSection)
 
     refreshCurrentTime()
@@ -26,7 +66,7 @@ export default {
         timer = null
         return
       }
-      refreshCurrentTime()
+      if (!paused) refreshCurrentTime()
     }, 1000)
 
     // --- Section 1: Timestamp → Date ---

@@ -80,14 +80,25 @@ export default {
         const payloadJson = JSON.parse(base64UrlDecode(parts[1]))
         payloadOutput.textContent = formatJson(payloadJson)
 
-        // Check for exp claim
-        if (payloadJson.exp) {
+        // Check for standard numeric date claims (iat / nbf / exp)
+        const timeNotes = []
+        if (typeof payloadJson.iat === 'number') {
+          timeNotes.push(`签发时间 (iat): ${formatTimestamp(payloadJson.iat)}`)
+        }
+        if (typeof payloadJson.nbf === 'number') {
+          timeNotes.push(`生效时间 (nbf): ${formatTimestamp(payloadJson.nbf)}`)
+        }
+        if (typeof payloadJson.exp === 'number') {
           const expDate = new Date(payloadJson.exp * 1000)
-          const now = new Date()
-          const isExpired = expDate < now
+          const isExpired = expDate < new Date()
+          timeNotes.push(`过期时间 (exp): ${formatTimestamp(payloadJson.exp)} ${isExpired ? '(已过期)' : '(未过期)'}`)
           expiryInfo.style.display = 'block'
           expiryInfo.className = 'expiry-info ' + (isExpired ? 'expired' : 'valid')
-          expiryInfo.textContent = `过期时间: ${formatTimestamp(payloadJson.exp)} ${isExpired ? '(已过期)' : '(未过期)'}`
+          expiryInfo.textContent = timeNotes.join('　|　')
+        } else if (timeNotes.length) {
+          expiryInfo.style.display = 'block'
+          expiryInfo.className = 'expiry-info valid'
+          expiryInfo.textContent = timeNotes.join('　|　')
         } else {
           expiryInfo.style.display = 'none'
         }

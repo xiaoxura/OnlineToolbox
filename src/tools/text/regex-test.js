@@ -2,6 +2,14 @@ import "../../styles/tools/regex.css"
 import { createElement, createSection, createTableScroll } from '../../utils/dom.js'
 import { escapeHtml } from '../../utils/html.js'
 
+const REGEX_PRESETS = [
+  { label: '邮箱', pattern: '[\\w.-]+@[\\w.-]+\\.\\w+', sample: '联系邮箱：alice@example.com、support@tools.xiaoxura.com 或 dev-team@sub.domain.org。' },
+  { label: '手机号', pattern: '1[3-9]\\d{9}', sample: '客服热线：13800138000，备用联系：18912345678（非手机号：12345678901）。' },
+  { label: 'URL', pattern: 'https?://[\\w.-]+(?:/[\\w./?%&=-]*)?', sample: '访问 https://tools.xiaoxura.com/#/regex 或 http://localhost:4173/test?id=42 查看详情。' },
+  { label: 'IPv4', pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b', sample: '网关 192.168.1.1，DNS 8.8.8.8，本机回环 127.0.0.1。' },
+  { label: '日期', pattern: '(\\d{4})-(\\d{2})-(\\d{2})', sample: '发布周期：2026-09-15 启动，2026-12-15 上线验收。' }
+]
+
 export default {
   render(container) {
     const patternInput = createElement('input', {
@@ -34,6 +42,44 @@ export default {
     const testInput = createElement('textarea', {
       className: 'textarea',
       placeholder: '输入要测试的文本...'
+    })
+
+    const presetRow = createElement('div', { className: 'btn-group' }, REGEX_PRESETS.map(preset =>
+      createElement('button', {
+        className: 'btn btn-secondary btn-sm',
+        type: 'button',
+        textContent: preset.label,
+        onClick: () => {
+          patternInput.value = preset.pattern
+          if (!testInput.value.trim() || REGEX_PRESETS.some(p => p.sample === testInput.value)) {
+            testInput.value = preset.sample
+          }
+          runTest()
+        }
+      })
+    ))
+
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        patternInput.value = REGEX_PRESETS[4].pattern
+        testInput.value = REGEX_PRESETS[4].sample
+        runTest()
+      }
+    })
+
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary btn-sm',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        patternInput.value = ''
+        testInput.value = ''
+        runTest()
+        patternInput.focus()
+      }
     })
 
     const resultInfo = createElement('div', {
@@ -169,7 +215,7 @@ export default {
     testInput.addEventListener('input', runTest)
     Object.values(flagCheckboxes).forEach(cb => cb.addEventListener('change', runTest))
 
-    const regexSection = createSection('正则表达式', regexRow)
+    const regexSection = createSection('正则表达式', createElement('div', { className: 'tool-stack' }, [regexRow, presetRow]), [sampleBtn, clearBtn])
     const inputSection = createSection('测试文本', testInput)
     const highlightSection = createSection('匹配高亮', highlightEl)
     const matchSection = createSection('匹配详情', matchesTable)

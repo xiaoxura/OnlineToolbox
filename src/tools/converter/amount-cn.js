@@ -19,9 +19,32 @@ export default {
     const btnGroup = createElement('div', { className: 'btn-group' })
     const convertBtn = createElement('button', {
       className: 'btn btn-primary',
+      type: 'button',
       textContent: '转换'
     })
-    btnGroup.appendChild(convertBtn)
+    const sampleBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '示例数据',
+      onClick: () => {
+        input.value = '12345678.90'
+        convert()
+      }
+    })
+    const clearBtn = createElement('button', {
+      className: 'btn btn-secondary',
+      type: 'button',
+      textContent: '清空',
+      onClick: () => {
+        input.value = ''
+        resultContent.innerHTML = ''
+        errorText.style.display = 'none'
+        cnCopyValue = ''
+        numberCopyValue = ''
+        input.focus()
+      }
+    })
+    btnGroup.append(convertBtn, sampleBtn, clearBtn)
 
     let cnCopyValue = ''
     let numberCopyValue = ''

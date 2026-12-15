@@ -1,9 +1,21 @@
 /* --- 图片编辑器 --- */
+.image-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.image-editor-stage {
+  position: sticky;
+  top: 76px;
+}
+
 .image-editor-preview {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 180px;
+  min-height: 240px;
   padding: var(--space-sm);
   overflow: auto;
   background:
@@ -38,8 +50,18 @@
   gap: var(--space-md);
 }
 
+@media (max-width: 960px) {
+  .image-editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .image-editor-stage {
+    position: static;
+  }
+}
+
 @media (max-width: 720px) {
   .image-editor-preview {
-    min-height: 140px;
+    min-height: 160px;
   }
 }

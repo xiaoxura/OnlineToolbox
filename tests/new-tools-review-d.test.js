@@ -103,7 +103,7 @@ describe('image-editor', () => {
     const container = mount(imageEditor)
 
     expect(decode).not.toHaveBeenCalled()
-    expect(container.querySelector('.privacy-notice').textContent).toContain('🔒')
+    expect(container.querySelector('.privacy-notice').textContent).toContain('不会上传到服务器')
     expect(container.querySelector('#ie-file')).not.toBeNull()
     expect(container.querySelector('canvas')).not.toBeNull()
     expect(container.querySelectorAll('#ie-format option')).toHaveLength(3)
@@ -200,7 +200,7 @@ describe('image-palette', () => {
     const container = mount(imagePalette)
     expect(container.querySelectorAll('#ip-count option')).toHaveLength(3)
     expect(container.querySelector('a[href="#/palette-gen"]')).not.toBeNull()
-    expect(container.querySelector('.privacy-notice').textContent).toContain('🔒')
+    expect(container.querySelector('.privacy-notice').textContent).toContain('不会上传到服务器')
 
     clickText(container, '提取主色调')
     expect(errorText(container)).toContain('请先选择图片文件')

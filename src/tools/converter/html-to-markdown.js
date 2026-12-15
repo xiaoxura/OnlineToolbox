@@ -487,6 +487,7 @@ const SAMPLE_HTML = `<article>
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const keepHtmlBox = createElement('input', { type: 'checkbox' })
     const absoluteBox = createElement('input', { type: 'checkbox' })
     const lineBreakSelect = createElement('select', { className: 'select', 'aria-label': '换行策略' }, [

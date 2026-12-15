@@ -113,6 +113,7 @@ function tableRow(label, value) {
 
 export default {
   render(container) {
+    container.classList.add('tool-wide')
     const urlInput = createElement('input', {
       className: 'input',
       type: 'text',

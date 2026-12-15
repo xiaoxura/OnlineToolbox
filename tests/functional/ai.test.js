@@ -376,7 +376,7 @@ describe('AI tools - functional', () => {
   it('llm-cost: prices the default model and follows a model change', async () => {
     const container = await mountTool('llm-cost')
     const prices = container.querySelectorAll('input[type="number"]')
-    expect(container.querySelector('.stat-value').textContent).toBe('$0.0350')
+    expect(container.querySelector('.stat-value').textContent).toBe('$0.0280')
 
     const select = container.querySelector('select')
     setValue(select, 'claude-haiku-4-5')
@@ -399,7 +399,7 @@ describe('AI tools - functional', () => {
 
     clickText(container, 'OpenAI')
     const rows = container.querySelectorAll('table.result-table tbody tr')
-    expect(rows.length).toBe(4)
+    expect(rows.length).toBe(7)
     // Filtered to a single vendor, the redundant 厂商 column is dropped.
     expect([...rows].every(row => row.children[0].textContent.startsWith('GPT'))).toBe(true)
     expect([...container.querySelectorAll('table.result-table thead th')].map(th => th.textContent)).not.toContain('厂商')

@@ -100,8 +100,8 @@
     "lastmod": "2026-10-30"
   },
   "char-count": {
-    "hash": "f81579ed3588233f",
-    "lastmod": "2026-10-30"
+    "hash": "5a627300a0b7e085",
+    "lastmod": "2026-12-15"
   },
   "text-diff": {
     "hash": "0b57be2735211c6a",
@@ -120,8 +120,8 @@
     "lastmod": "2026-10-30"
   },
   "regex": {
-    "hash": "9e2410c3fd9d4712",
-    "lastmod": "2026-10-30"
+    "hash": "4ab6c67287ed569a",
+    "lastmod": "2026-12-15"
   },
   "text-replace": {
     "hash": "cacac1a45ce8b92c",
@@ -132,8 +132,8 @@
     "lastmod": "2026-10-30"
   },
   "markdown": {
-    "hash": "4c5676eac9181f54",
-    "lastmod": "2026-10-30"
+    "hash": "e14c75a548f40c50",
+    "lastmod": "2026-12-15"
   },
   "set-operations": {
     "hash": "786a046c920869b2",
@@ -180,8 +180,8 @@
     "lastmod": "2026-10-30"
   },
   "uuid": {
-    "hash": "c96e9790983a9dc7",
-    "lastmod": "2026-10-30"
+    "hash": "37338c508bd0e9f1",
+    "lastmod": "2026-12-15"
   },
   "password": {
     "hash": "6a9e5bb7111b5d3a",
@@ -204,8 +204,8 @@
     "lastmod": "2026-10-30"
   },
   "gradient-gen": {
-    "hash": "a0a4300c0fdf33dc",
-    "lastmod": "2026-10-30"
+    "hash": "d95d74ac15f1448d",
+    "lastmod": "2026-12-15"
   },
   "shadow-gen": {
     "hash": "61b5557efa867781",
@@ -232,12 +232,12 @@
     "lastmod": "2026-10-30"
   },
   "timestamp": {
-    "hash": "fb1c13f64ee2ccc2",
-    "lastmod": "2026-10-30"
+    "hash": "bed40c1919b1f56c",
+    "lastmod": "2026-12-15"
   },
   "radix": {
-    "hash": "0db61a3a61973faf",
-    "lastmod": "2026-10-30"
+    "hash": "2b0ca77c82571f2d",
+    "lastmod": "2026-12-15"
   },
   "color": {
     "hash": "8aaf711f6d8a0b0a",
@@ -276,8 +276,8 @@
     "lastmod": "2026-10-30"
   },
   "md-to-html": {
-    "hash": "8cc6c65171f9dd9b",
-    "lastmod": "2026-10-30"
+    "hash": "d2d654c86967d2c1",
+    "lastmod": "2026-12-15"
   },
   "html-to-jsx": {
     "hash": "a01f9ea5ced10342",
@@ -344,8 +344,8 @@
     "lastmod": "2026-10-30"
   },
   "lunar-calendar": {
-    "hash": "4821b9d07fdbe5c7",
-    "lastmod": "2026-10-30"
+    "hash": "8fc296d2d294b45d",
+    "lastmod": "2026-12-15"
   },
   "ieee754": {
     "hash": "ac513155fc378bab",
@@ -452,8 +452,8 @@
     "lastmod": "2026-10-30"
   },
   "color-contrast": {
-    "hash": "d30deaf3fc6f815c",
-    "lastmod": "2026-10-30"
+    "hash": "1a6912a137b5597e",
+    "lastmod": "2026-12-15"
   },
   "semver": {
     "hash": "6be205f2841f79eb",
@@ -592,16 +592,16 @@
     "lastmod": "2026-10-30"
   },
   "llm-cost": {
-    "hash": "d3653d3955a59119",
-    "lastmod": "2026-10-30"
+    "hash": "04cbff76aa30cda9",
+    "lastmod": "2026-12-15"
   },
   "llm-models": {
-    "hash": "78463614aef9b174",
-    "lastmod": "2026-10-30"
+    "hash": "97a2e29e0b0bd26e",
+    "lastmod": "2026-12-15"
   },
   "prompt-template": {
-    "hash": "7c2f38972b25b79c",
-    "lastmod": "2026-10-30"
+    "hash": "c435288787668ab5",
+    "lastmod": "2026-12-15"
   },
   "chat-builder": {
     "hash": "447d85877b27830c",
@@ -684,8 +684,8 @@
     "lastmod": "2026-10-30"
   },
   "image-editor": {
-    "hash": "e3a55ececec0b865",
-    "lastmod": "2026-10-30"
+    "hash": "5b853147a4d694f1",
+    "lastmod": "2026-12-15"
   },
   "image-palette": {
     "hash": "f3964ab7f09736dd",
@@ -708,8 +708,8 @@
     "lastmod": "2026-10-30"
   },
   "context-window": {
-    "hash": "95d28d744c37762c",
-    "lastmod": "2026-10-30"
+    "hash": "471269e584e20a84",
+    "lastmod": "2026-12-15"
   },
   "sse-parser": {
     "hash": "29a4a434958ed1ff",

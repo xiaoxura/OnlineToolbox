@@ -1,5 +1,6 @@
+import '../../styles/tools/drop-area.css'
 import '../../styles/tools/image-preview.css'
-import { createElement } from '../../utils/dom.js'
+import { createDropLabel, createElement, createSection } from '../../utils/dom.js'
 import { supportsWorker } from '../../utils/worker.js'
 
 // Above this size the work is handed to a worker; small images finish faster
@@ -134,8 +135,11 @@ export default {
       }
     }
     container.append(
-      createElement('div', { className: 'privacy-notice', textContent: '🔒 图片仅在当前浏览器中处理，不会上传到服务器；大图会在 Worker 中压缩。' }),
-      createElement('div', { className: 'form-group' }, [createElement('label', { className: 'label', textContent: '选择图片' }), file]),
+      createElement('div', { className: 'privacy-notice', textContent: '图片仅在当前浏览器中处理，不会上传到服务器；大图会在 Worker 中压缩。' }),
+      createSection('选择图片', createDropLabel(file, {
+        title: '选择或拖入一张图片',
+        hint: '支持 PNG / JPEG / WebP，压缩全程在本地浏览器完成'
+      })),
       createElement('div', { className: 'form-row' }, [
         createElement('div', { className: 'form-group' }, [
           createElement('label', { className: 'label', textContent: '输出格式' }),
